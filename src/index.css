@@ -37,6 +37,22 @@ html {
   --area-stufe: #d97706;
   --area-schule: #0284c7;
   --area-privat: #059669;
+  /* Kategorien für Fächer im Stundenplan und Gewohnheiten (Referenz-Palette, feste CVD-geprüfte Reihenfolge) */
+  --cat-1: #257de0;
+  --cat-2: #f47230;
+  --cat-3: #00b894;
+  --cat-4: #f2a600;
+  --cat-5: #ee7fac;
+  --cat-6: #008a17;
+  --cat-7: #6a4ce2;
+  --cat-8: #ec4647;
+  --cat-other: #94a3b8;
+  /* Stimmung 1–5: divergierend rot ↔ grau ↔ blau (jeder Arm ordinal validiert) */
+  --mood-1: #d23f40;
+  --mood-2: #f19191;
+  --mood-3: #dde1e6;
+  --mood-4: #6aabf1;
+  --mood-5: #1b64be;
 }
 html.dark {
   color-scheme: dark;
@@ -57,6 +73,20 @@ html.dark {
   --area-stufe: #fbbf24;
   --area-schule: #38bdf8;
   --area-privat: #34d399;
+  --cat-1: #338ced;
+  --cat-2: #e76624;
+  --cat-3: #00a888;
+  --cat-4: #d28e05;
+  --cat-5: #e24d8b;
+  --cat-6: #0aac23;
+  --cat-7: #9887ef;
+  --cat-8: #eb6263;
+  --cat-other: #64748b;
+  --mood-1: #f07a7a;
+  --mood-2: #a33d3e;
+  --mood-3: #334155;
+  --mood-4: #1f5fb0;
+  --mood-5: #6aabf1;
 }
 
 body {

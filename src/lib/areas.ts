@@ -31,4 +31,6 @@ export const AREA_TAGS: Record<string, AreaId> = {
   schule: 'schule',
   privat: 'privat',
   ich: 'privat',
+  ha: 'schule',
+  klausur: 'schule',
 }

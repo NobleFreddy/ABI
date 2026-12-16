@@ -41,3 +41,32 @@ describe('Schnellerfassung', () => {
     expect(parseQuick('Vokabeln in 3 Tagen #abi', T)).toMatchObject({ kind: 'task', area: 'abi', date: '2026-12-19', title: 'Vokabeln' })
   })
 })
+
+describe('Schnellerfassung: Schule und Ideen', () => {
+  const subjects = [
+    { id: 'm', name: 'Mathematik', short: 'M' },
+    { id: 'l', name: 'Latein', short: 'L' },
+    { id: 'g', name: 'Geographie', short: 'EK' },
+  ]
+  it('Hausaufgabe mit Fach und „nächste Stunde“', () => {
+    expect(parseQuick('HA Mathe S. 45 Nr. 3 nächste Stunde', T, 'privat', subjects)).toMatchObject({
+      kind: 'task',
+      area: 'schule',
+      category: 'Hausaufgabe',
+      courseId: 'm',
+      nextLesson: true,
+      title: 'Mathe S. 45 Nr. 3',
+    })
+    expect(parseQuick('Hausaufgabe Erdkunde Karte bis Fr', T, 'privat', subjects)).toMatchObject({ courseId: 'g', date: '2026-12-18', title: 'Erdkunde Karte' })
+  })
+  it('Klausur ohne Uhrzeit wird trotzdem ein Termin', () => {
+    expect(parseQuick('Klausur Latein 14.01.', T, 'privat', subjects)).toMatchObject({ kind: 'event', eventType: 'klausur', area: 'schule', courseId: 'l', date: '2027-01-14' })
+  })
+  it('Kürzel nur exakt; normale Wörter lösen kein Fach aus', () => {
+    expect(parseQuick('HA M Aufgabe 2', T, 'privat', subjects).courseId).toBe('m')
+    expect(parseQuick('HA lesen', T, 'privat', subjects).courseId).toBe(null)
+  })
+  it('Idee landet in der Inbox', () => {
+    expect(parseQuick('Idee: Motto 80er morgen', T)).toMatchObject({ kind: 'idea', title: 'Motto 80er morgen', date: null })
+  })
+})

@@ -4,6 +4,8 @@ import { defaultData, useStore } from '../store/store'
 import { useCore } from '../store/core'
 import { useStufe } from '../store/stufe'
 import { useKonzert } from '../store/konzert'
+import { useSchule } from '../store/schule'
+import { useLeben } from '../store/leben'
 
 describe('Backup', () => {
   it('Export → Import ergibt dieselben Daten in allen Bereichen', () => {
@@ -16,6 +18,13 @@ describe('Backup', () => {
     const anna = useStufe.getState().addPerson('Anna')
     useKonzert.getState().resetAll()
     useKonzert.getState().addAct({ title: 'Opener', performers: [anna] })
+    useSchule.getState().resetAll()
+    const m = useSchule.getState().addSubject({ name: 'Mathematik' })
+    useSchule.getState().setLesson({ day: 1, period: 1, span: 2, subjectId: m, room: 'A12', week: 'all' })
+    useLeben.getState().resetAll()
+    const h = useLeben.getState().addHabit({ name: 'Lesen' })
+    useLeben.getState().setHabitValue('2026-12-16', h, 1)
+    useLeben.getState().setJournal('2026-12-16', { text: 'Guter Tag' })
 
     const restored = parseBackup(JSON.stringify(buildBackup()))
 
@@ -24,6 +33,10 @@ describe('Backup', () => {
     expect(restored.core!.tasks[0].title).toBe('Altklausur 2024')
     expect(restored.stufe!.people[0].name).toBe('Anna')
     expect(restored.konzert!.acts[0].performers).toEqual([anna])
+    expect(restored.schule!.lessons[0]).toMatchObject({ subjectId: m, span: 2, room: 'A12' })
+    expect(restored.schule!.holidays.length).toBeGreaterThan(0)
+    expect(restored.leben!.habitLog['2026-12-16'][h]).toBe(1)
+    expect(restored.leben!.journal['2026-12-16'].text).toBe('Guter Tag')
 
     useKonzert.getState().resetAll()
     applyBackup(restored)

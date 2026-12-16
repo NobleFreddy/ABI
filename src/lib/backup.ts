@@ -11,6 +11,8 @@ import type { AppData } from '../store/types'
 import { useCore, pickCore, normalizeCore, type CoreData } from '../store/core'
 import { useStufe, pickStufe, normalizeStufe, type StufeData } from '../store/stufe'
 import { useKonzert, pickKonzert, normalizeKonzert, type KonzertData } from '../store/konzert'
+import { useSchule, pickSchule, normalizeSchule, type SchuleData } from '../store/schule'
+import { useLeben, pickLeben, normalizeLeben, type LebenData } from '../store/leben'
 import { todayISO } from './dates'
 
 const APP_ID = 'kompass'
@@ -23,6 +25,8 @@ export interface Bundle {
   core: CoreData
   stufe: StufeData
   konzert: KonzertData
+  schule: SchuleData
+  leben: LebenData
 }
 
 export interface BackupFile {
@@ -106,6 +110,8 @@ export function buildBackup(): BackupFile {
       core: pickCore(useCore.getState()),
       stufe: pickStufe(useStufe.getState()),
       konzert: pickKonzert(useKonzert.getState()),
+      schule: pickSchule(useSchule.getState()),
+      leben: pickLeben(useLeben.getState()),
     },
   }
 }
@@ -169,6 +175,8 @@ export async function initBackup() {
   useCore.subscribe(() => scheduleWrite())
   useStufe.subscribe(() => scheduleWrite())
   useKonzert.subscribe(() => scheduleWrite())
+  useSchule.subscribe(() => scheduleWrite())
+  useLeben.subscribe(() => scheduleWrite())
 }
 
 /** Datei auswählen und sofort sichern (muss durch Klick ausgelöst werden). */
@@ -258,6 +266,8 @@ export function parseBackup(text: string): Partial<Bundle> {
   if (b.core && typeof b.core === 'object') out.core = normalizeCore(b.core as Partial<CoreData>)
   if (b.stufe && typeof b.stufe === 'object') out.stufe = normalizeStufe(b.stufe as Partial<StufeData>)
   if (b.konzert && typeof b.konzert === 'object') out.konzert = normalizeKonzert(b.konzert as Partial<KonzertData>)
+  if (b.schule && typeof b.schule === 'object') out.schule = normalizeSchule(b.schule as Partial<SchuleData>)
+  if (b.leben && typeof b.leben === 'object') out.leben = normalizeLeben(b.leben as Partial<LebenData>)
   if (Object.keys(out).length === 0) throw new Error('Das Backup enthält keine Daten.')
   return out
 }
@@ -268,6 +278,8 @@ export function applyBackup(b: Partial<Bundle>) {
   if (b.core) useCore.getState().replaceAll(b.core)
   if (b.stufe) useStufe.getState().replaceAll(b.stufe)
   if (b.konzert) useKonzert.getState().replaceAll(b.konzert)
+  if (b.schule) useSchule.getState().replaceAll(b.schule)
+  if (b.leben) useLeben.getState().replaceAll(b.leben)
 }
 
 export async function importBackupFile(file: File) {

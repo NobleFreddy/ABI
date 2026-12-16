@@ -5,6 +5,8 @@ Deine persönliche Web-App, um Plan und Leben zu organisieren. Ein zentraler Tag
 - **Abi 2027 (NRW):** Noten, Abi-Schnitt, Simulation, Lernplan, Karteikarten, Quiz und Lern-Timer
 - **Abikonzert:** Programm und Ablauf, Proben mit Anwesenheit, Aufgaben-Board, Kasse und Tickets, Material und ein Live-Modus für den Konzertabend
 - **Stufe:** Stufenliste mit eigenen Feldern pro Person (z. B. Pulli-Größe, bezahlt, Instrument)
+- **Schule:** Stundenplan (auch A/B-Wochen), Hausaufgaben, Klausurplan, Fehlzeiten mit Entschuldigungs-Fristen
+- **Ich:** Gewohnheiten mit Serien, Stimmung und Schlaf in 10 Sekunden, Journal mit Tagesfrage, Notizen mit Verlinkungen und eine Ideen-Inbox
 
 > **Alles bleibt auf deinem Gerät.** Es gibt keinen Login und keinen Server. Auch die Daten deiner Mitschüler in der Stufenliste verlassen deinen Browser nicht – sie landen nur in deinen eigenen Backup-Dateien.
 
@@ -76,10 +78,10 @@ Wenn länger als 7 Tage kein Backup gemacht wurde, erinnert dich die App daran.
 
 | Seite | Was du damit machst |
 |---|---|
-| **Heute** | Begrüßung mit Kurzlage, Schnellerfassung, was heute ansteht, die nächsten 7 Tage, Vorschläge „Als Nächstes“ (Überfälliges, Konflikte mit Abiprüfungen, fehlende Anwesenheit, gefährdete Konzertnummern …), Kacheln für Abi und Konzert, Wochenrückblick |
-| **Kalender** | Alle Bereiche in einem Kalender: Abiprüfungen, eigene Termine, Proben, Konzert und fällige Aufgaben. Filter nach Bereich, Warnung bei Terminen an Prüfungstagen, Export als `.ics` fürs Handy |
+| **Heute** | Begrüßung mit Kurzlage, Schnellerfassung, was heute ansteht, Stundenplan von heute (oder morgen), die nächsten 7 Tage, Vorschläge „Als Nächstes“ (Überfälliges, Konflikte mit Abiprüfungen, Entschuldigungs-Fristen, Klausuren ohne Lernplan, Serien in Gefahr, freie Zeit für einen Lernblock …), Gewohnheiten abhaken und Stimmung mit einem Klick, Frage des Tages, Kacheln für Abi und Konzert, Wochenrückblick |
+| **Kalender** | Alle Bereiche in einem Kalender: Abiprüfungen, eigene Termine, Klausuren, Proben, Konzert, Ferien und fällige Aufgaben. Filter nach Bereich, Warnung bei Terminen an Prüfungstagen, Export als `.ics` fürs Handy |
 | **Aufgaben** | Eine Liste für alles, gruppiert nach Überfällig, Heute, Diese Woche, Später. Mit Bereich, Priorität, Unteraufgaben und Notizen |
-| **Suche (Strg + K)** | Seiten, Aufgaben, Personen, Programmpunkte, Proben und Abi-Themen finden – oder direkt etwas Neues anlegen |
+| **Suche (Strg + K)** | Seiten, Aufgaben, Personen, Programmpunkte, Proben, Abi-Themen und Notizen finden – oder direkt etwas Neues anlegen |
 
 ### Schnellerfassung
 
@@ -91,8 +93,11 @@ Im Feld auf „Heute“ oder in der Suche einfach losschreiben:
 | `Probe Fr 17 Uhr @Aula` | Probe am nächsten Freitag um 17 Uhr in der Aula |
 | `Zahnarzt 12.01. 15:30` | Termin mit Datum und Uhrzeit |
 | `Vokabeln in 3 Tagen #abi` | Abi-Aufgabe in drei Tagen |
+| `HA Mathe S. 45 Nr. 3 nächste Stunde` | Hausaufgabe in Mathe, fällig in der nächsten Mathestunde laut Stundenplan |
+| `Klausur Latein 14.01.` | Klausur im Klausurplan (Uhrzeit kommt aus dem Stundenplan, wenn du sie dort einträgst) |
+| `Idee: Motto 80er` | Landet in der Ideen-Inbox |
 
-Erkannt werden `heute`, `morgen`, `übermorgen`, Wochentage, `in N Tagen/Wochen`, Daten wie `12.01.`, Uhrzeiten wie `17:30` oder `17 Uhr`, `#abi #konzert #stufe #schule #privat`, `!` für wichtig und `@Ort` (Leerzeichen als `_`).
+Erkannt werden `heute`, `morgen`, `übermorgen`, Wochentage, `in N Tagen/Wochen`, Daten wie `12.01.`, Uhrzeiten wie `17:30` oder `17 Uhr`, `#abi #konzert #stufe #schule #privat`, `!` für wichtig und `@Ort` (Leerzeichen als `_`). Schulfächer erkennt Kompass am Namen (`Mathe`, `Erdkunde` …) oder am genauen Kürzel aus deinem Stundenplan; `HA`, `Hausaufgabe`, `Klausur` und `Test` schalten auf den Bereich Schule.
 
 ### Abikonzert
 
@@ -105,6 +110,27 @@ Erkannt werden `heute`, `morgen`, `übermorgen`, Wochentage, `in N Tagen/Wochen`
 | **Kasse & Tickets** | Ticketverkäufe pro Verkäufer:in, offene Beträge, Einnahmen und Ausgaben, Budget |
 | **Material** | Was fehlt, ist organisiert oder schon da, wer sich kümmert, was zurückgegeben werden muss |
 | **Live-Modus** | Große Anzeige für den Konzertabend: aktuelle und nächste Nummer, Zeit pro Nummer, Verzug zum Zeitplan. Weiter mit → oder Leertaste |
+
+### Schule
+
+| Seite | Was du damit machst |
+|---|---|
+| **Übersicht** | Stunden von heute (nach Schulschluss: vom nächsten Schultag) mit „jetzt“ und „als Nächstes“, fällige Hausaufgaben, Klausuren, offene Entschuldigungen, Schultage bis zu den nächsten Ferien |
+| **Stundenplan** | Wochenraster mit Doppelstunden, A/B-Wochen, Räumen und Lehrkräften. Fächer lassen sich aus deinen Abi-Kursen übernehmen. Stundenzeiten, Ferien und Frist für Entschuldigungen sind einstellbar |
+| **Hausaufgaben** | „Zur nächsten Stunde“ rechnet das Datum aus dem Stundenplan aus. Gruppiert nach Überfällig, Heute, Morgen, Diese Woche, Später, mit Filter nach Fach |
+| **Klausuren** | Klausurplan mit Countdown; ein Klick legt einen Lernplan an (7, 4 und 1 Tag vorher). Ergebnisse eintragen, Schnitt pro Fach |
+| **Fehlzeiten** | Fehltage oder einzelne Stunden eintragen. Kompass zählt die verpassten Stunden pro Fach, zeigt die Frist für die Entschuldigung und schreibt dir einen Entschuldigungstext zum Ausdrucken |
+
+Die NRW-Ferien bis zu den Sommerferien 2027 sind schon eingetragen (Quelle: Ferienordnung des Schulministeriums NRW). **Bewegliche Ferientage legt jede Schule selbst fest** – trag sie unter „Stundenplan → Zeiten & Ferien“ ein.
+
+### Ich
+
+| Seite | Was du damit machst |
+|---|---|
+| **Gewohnheiten** | Gewohnheiten zum Abhaken oder mit Menge (z. B. 15 min lesen), täglich, an bestimmten Tagen oder x-mal pro Woche. Serien, beste Serie, Quote und Verlauf über ein halbes Jahr. Check-in für Stimmung, Energie und Schlaf in zehn Sekunden, Stimmungskalender und Schlafdiagramm (auch als Tabelle) |
+| **Was Kompass bemerkt** | Sucht nach Zusammenhängen, z. B. „An Tagen mit Sport lernst du länger“ oder „nach mehr Schlaf bist du besser drauf“. Erst ab genug Daten, und nur Zusammenhänge – keine Beweise |
+| **Journal** | Jeden Tag eine andere Frage, dazu ein Highlight und freier Text. Monatsübersicht mit Stimmung, Rückblick „vor einer Woche / einem Monat / einem Jahr“, Suche |
+| **Notizen & Ideen** | Ideen schnell in die Inbox (auch mit Strg + K und `Idee: …`), später zur Aufgabe oder Notiz machen. Notizen mit Überschriften, Listen, Checkboxen, `[[Verlinkungen]]` zu anderen Notizen, `#tags` und „Verlinkt von“ |
 
 ### Stufe
 
@@ -185,7 +211,7 @@ npm run build
 
 - **Technik:** Vite, React, TypeScript, Tailwind CSS 4, Zustand (persist), KaTeX
 - **Rechenlogik:** `src/lib/abi-calc.ts`, `src/lib/abi-simulation.ts` (mit Tests)
-- **Bereiche:** `src/lib/areas.ts`; zentrale Aufgaben und Termine in `src/store/core.ts`, Stufenliste in `src/store/stufe.ts`, Abikonzert in `src/store/konzert.ts` (Berechnungen in `src/lib/konzert.ts`)
+- **Bereiche:** `src/lib/areas.ts`; zentrale Aufgaben und Termine in `src/store/core.ts`, Stufenliste in `src/store/stufe.ts`, Abikonzert in `src/store/konzert.ts` (Berechnungen in `src/lib/konzert.ts`), Schule in `src/store/schule.ts` (Stundenplan-Logik in `src/lib/schule.ts`), Gewohnheiten, Journal und Notizen in `src/store/leben.ts` (Serien und Zusammenhänge in `src/lib/habits.ts`, Verlinkungen in `src/lib/notes.ts`)
 - **Schnellerfassung:** `src/lib/quick.ts` (mit Tests)
 - **Lerninhalte:** `src/content/*.cards.ts` (Themenbäume in `src/content/<fach>.ts`)
 - **Datenspeicherung und Backup:** je Bereich ein eigener Speicher im Browser; `src/lib/backup.ts` sichert alle zusammen in eine Datei

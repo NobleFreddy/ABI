@@ -20,6 +20,14 @@ import { KonzertAufgaben } from './pages/konzert/Aufgaben'
 import { KonzertKasse } from './pages/konzert/Kasse'
 import { KonzertMaterial } from './pages/konzert/Material'
 import { KonzertLive } from './pages/konzert/Live'
+import { SchuleUebersicht } from './pages/schule/Uebersicht'
+import { Stundenplan } from './pages/schule/Stundenplan'
+import { Hausaufgaben } from './pages/schule/Hausaufgaben'
+import { Klausuren } from './pages/schule/Klausuren'
+import { Fehlzeiten } from './pages/schule/Fehlzeiten'
+import { Gewohnheiten } from './pages/Gewohnheiten'
+import { Journal } from './pages/Journal'
+import { Notizen } from './pages/Notizen'
 
 export function App() {
   return (
@@ -48,6 +56,16 @@ export function App() {
           <Route path="/konzert/live" element={<KonzertLive />} />
           {/* Stufe */}
           <Route path="/stufe" element={<Stufe />} />
+          {/* Schule */}
+          <Route path="/schule" element={<SchuleUebersicht />} />
+          <Route path="/schule/stundenplan" element={<Stundenplan />} />
+          <Route path="/schule/hausaufgaben" element={<Hausaufgaben />} />
+          <Route path="/schule/klausuren" element={<Klausuren />} />
+          <Route path="/schule/fehlzeiten" element={<Fehlzeiten />} />
+          {/* Ich */}
+          <Route path="/gewohnheiten" element={<Gewohnheiten />} />
+          <Route path="/journal" element={<Journal />} />
+          <Route path="/notizen" element={<Notizen />} />
           <Route path="/einstellungen" element={<Einstellungen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

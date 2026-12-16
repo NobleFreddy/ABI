@@ -31,6 +31,10 @@ export interface Task {
   /** Person aus der Stufenliste */
   assigneeId?: string | null
   subjectId?: SubjectId | null
+  /** Schulfach aus dem Stundenplan */
+  courseId?: string | null
+  /** gehört zur Vorbereitung dieses Termins (z. B. Klausur) */
+  eventId?: string | null
   notes?: string
   subtasks?: Subtask[]
   createdAt: string
@@ -49,6 +53,10 @@ export interface CalEvent {
   type: EventType
   location?: string
   subjectId?: SubjectId | null
+  /** Schulfach aus dem Stundenplan */
+  courseId?: string | null
+  /** Ergebnis in Punkten (0–15), z. B. bei Klausuren */
+  result?: number | null
   notes?: string
 }
 

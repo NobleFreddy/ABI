@@ -2,12 +2,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { create } from 'zustand'
-import { parseQuick } from '../lib/quick'
-import { createFromParsed, describeParsed } from '../lib/create'
-import { formatShort, todayISO } from '../lib/dates'
+import { createFromParsed, describeParsed, parseInput } from '../lib/create'
+import { formatShort } from '../lib/dates'
 import { useCore } from '../store/core'
 import { useStufe } from '../store/stufe'
 import { useKonzert } from '../store/konzert'
+import { useLeben } from '../store/leben'
+import { noteTitle } from '../lib/notes'
 import { ALL_TOPICS } from '../content'
 import { Icon, type IconName } from './Icon'
 import { useToast } from './kit'
@@ -38,6 +39,14 @@ export const PAGES: { to: string; label: string; icon: IconName; keys: string }[
   { to: '/konzert/material', label: 'Abikonzert · Material', icon: 'package', keys: 'material technik ausleihe' },
   { to: '/konzert/live', label: 'Abikonzert · Live-Modus', icon: 'play', keys: 'live konzerttag bühne' },
   { to: '/stufe', label: 'Stufenliste', icon: 'users', keys: 'stufe personen mitschüler liste' },
+  { to: '/schule', label: 'Schule · Übersicht', icon: 'book', keys: 'schule heute stunden unterricht' },
+  { to: '/schule/stundenplan', label: 'Schule · Stundenplan', icon: 'clock', keys: 'stundenplan fächer räume a/b woche ferien' },
+  { to: '/schule/hausaufgaben', label: 'Schule · Hausaufgaben', icon: 'checkSquare', keys: 'hausaufgaben ha hü' },
+  { to: '/schule/klausuren', label: 'Schule · Klausuren', icon: 'calendar', keys: 'klausuren klausurplan test lernplan' },
+  { to: '/schule/fehlzeiten', label: 'Schule · Fehlzeiten', icon: 'alert', keys: 'fehlzeiten fehlstunden krank entschuldigung attest' },
+  { to: '/gewohnheiten', label: 'Gewohnheiten', icon: 'flame', keys: 'gewohnheiten habits serie streak stimmung schlaf' },
+  { to: '/journal', label: 'Journal', icon: 'book', keys: 'journal tagebuch tagesfrage' },
+  { to: '/notizen', label: 'Notizen & Ideen', icon: 'inbox', keys: 'notizen ideen inbox notiz' },
   { to: '/einstellungen', label: 'Einstellungen & Backup', icon: 'settings', keys: 'einstellungen backup export import' },
 ]
 
@@ -60,6 +69,7 @@ export function CommandPalette() {
   const people = useStufe((s) => s.people)
   const acts = useKonzert((s) => s.acts)
   const rehearsals = useKonzert((s) => s.rehearsals)
+  const notes = useLeben((s) => s.notes)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -91,9 +101,9 @@ export function CommandPalette() {
     let create: { group: string; items: Result[] } | null = null
     let looksLikeCapture = false
     if (term) {
-      const p = parseQuick(q, todayISO())
+      const p = parseInput(q)
       // Datum, Uhrzeit, #Bereich, !, @Ort oder mehrere Wörter → eher etwas Neues als eine Suche
-      looksLikeCapture = Boolean(p.date || p.time || /[#!@]/.test(q) || q.trim().split(/\s+/).length >= 3 || p.kind !== 'task')
+      looksLikeCapture = Boolean(p.date || p.time || /[#!@]/.test(q) || q.trim().split(/\s+/).length >= 3 || p.kind !== 'task' || p.category)
       if (p.title)
         create = {
           group: 'Anlegen',
@@ -129,7 +139,7 @@ export function CommandPalette() {
           icon: 'checkSquare' as IconName,
           label: x.title,
           hint: x.due ? `fällig ${formatShort(x.due)}` : 'Aufgabe',
-          run: go(x.area === 'konzert' ? '/konzert/aufgaben' : '/aufgaben'),
+          run: go(x.area === 'konzert' ? '/konzert/aufgaben' : x.area === 'schule' ? '/schule/hausaufgaben' : '/aufgaben'),
         }))
       if (t.length) groups.push({ group: 'Aufgaben', items: t })
       const pe = people
@@ -151,6 +161,11 @@ export function CommandPalette() {
         .slice(0, 5)
         .map((x) => ({ id: `t-${x.id}`, icon: 'map' as IconName, label: x.title, hint: 'Abi-Thema', run: go(`/lernplan?fach=${x.subjectId}`) }))
       if (to.length) groups.push({ group: 'Abi-Themen', items: to })
+      const no = notes
+        .filter((x) => match(`${x.title} ${x.body}`))
+        .slice(0, 5)
+        .map((x) => ({ id: `n-${x.id}`, icon: (x.inbox ? 'inbox' : 'edit') as IconName, label: noteTitle(x), hint: x.inbox ? 'Idee' : 'Notiz', run: go(x.inbox ? '/notizen?ansicht=inbox' : `/notizen?ansicht=notizen&id=${x.id}`) }))
+      if (no.length) groups.push({ group: 'Notizen', items: no })
     }
     // Bei einer reinen Suche mit Treffern steht „Anlegen“ hinten, damit Enter den Treffer öffnet.
     if (create) {
@@ -158,7 +173,7 @@ export function CommandPalette() {
       else groups.push(create)
     }
     return groups
-  }, [q, tasks, people, acts, rehearsals, nav, setOpen, show])
+  }, [q, tasks, people, acts, rehearsals, notes, nav, setOpen, show])
 
   const flat = results.flatMap((g) => g.items)
   useEffect(() => setIdx(0), [q])

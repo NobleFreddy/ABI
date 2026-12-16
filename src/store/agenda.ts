@@ -6,6 +6,8 @@ import type { AreaId } from '../lib/areas'
 import { useStore } from './store'
 import { useCore, type EventType } from './core'
 import { useKonzert } from './konzert'
+import { useSchule } from './schule'
+import { formatShort } from '../lib/dates'
 
 export type AgendaKind = 'abi' | 'info' | EventType | 'probe' | 'konzert' | 'task'
 
@@ -20,7 +22,7 @@ export interface AgendaItem {
   subjectId?: SubjectId | null
   location?: string
   href?: string
-  source: 'builtin' | 'event' | 'rehearsal' | 'concert' | 'task'
+  source: 'builtin' | 'event' | 'rehearsal' | 'concert' | 'task' | 'holiday'
   refId: string
 }
 
@@ -44,6 +46,7 @@ export function useAgenda(includeTasks = true): AgendaItem[] {
   const tasks = useCore((s) => s.tasks)
   const rehearsals = useKonzert((s) => s.rehearsals)
   const info = useKonzert((s) => s.info)
+  const holidays = useSchule((s) => s.holidays)
 
   return useMemo(() => {
     const hiddenSet = new Set(hidden)
@@ -74,6 +77,7 @@ export function useAgenda(includeTasks = true): AgendaItem[] {
           area: e.area,
           subjectId: e.subjectId,
           location: e.location,
+          href: e.area === 'schule' && e.type === 'klausur' ? '/schule/klausuren' : undefined,
           source: 'event',
           refId: e.id,
         }),
@@ -94,6 +98,17 @@ export function useAgenda(includeTasks = true): AgendaItem[] {
         }),
       ),
     ]
+    for (const h of holidays)
+      items.push({
+        id: `ferien-${h.id}`,
+        date: h.from,
+        title: h.from === h.to ? h.label : `${h.label} (bis ${formatShort(h.to)})`,
+        kind: 'info',
+        area: 'schule',
+        href: '/schule/stundenplan?tab=zeiten',
+        source: 'holiday',
+        refId: h.id,
+      })
     if (info.date)
       items.push({
         id: 'konzert-termin',
@@ -117,12 +132,12 @@ export function useAgenda(includeTasks = true): AgendaItem[] {
             kind: 'task',
             area: t.area,
             subjectId: t.subjectId,
-            href: '/aufgaben',
+            href: t.area === 'schule' ? '/schule/hausaufgaben' : t.area === 'konzert' ? '/konzert/aufgaben' : '/aufgaben',
             source: 'task',
             refId: t.id,
           })
     return items.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99'))
-  }, [examDates, hidden, events, tasks, rehearsals, info, includeTasks])
+  }, [examDates, hidden, events, tasks, rehearsals, info, holidays, includeTasks])
 }
 
 /** Proben (oder andere Termine), die auf einen Abiprüfungstag fallen. */

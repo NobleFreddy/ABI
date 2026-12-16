@@ -2,14 +2,14 @@
 import { useState } from 'react'
 import { AREAS, type AreaId } from '../lib/areas'
 import { daysBetween, formatShort, todayISO } from '../lib/dates'
-import { parseQuick } from '../lib/quick'
-import { createFromParsed, describeParsed } from '../lib/create'
+import { createFromParsed, describeParsed, parseInput } from '../lib/create'
 import { useCore, type Task, type TaskStatus } from '../store/core'
 import { useStufe } from '../store/stufe'
 import { TASK_CATEGORIES } from '../store/konzert'
 import { SUBJECTS } from '../content/subjects'
 import { AreaDot, PersonSelect, useToast } from './kit'
 import { Icon } from './Icon'
+import { SCHOOL_TASK_CATEGORIES, SchoolSubjectSelect, SubjectChip, useSubjectMap } from './schule'
 import { Button, Field, IconButton, Modal, Select, TextArea, TextInput, cx } from './ui'
 
 export const STATUS_LABEL: Record<TaskStatus, string> = { todo: 'Offen', doing: 'In Arbeit', done: 'Erledigt' }
@@ -27,6 +27,7 @@ export function dueLabel(due: string | undefined, today = todayISO()) {
 export function TaskRow({ task, onOpen, showArea = true }: { task: Task; onOpen: () => void; showArea?: boolean }) {
   const toggle = useCore((s) => s.toggleTask)
   const people = useStufe((s) => s.people)
+  const subjects = useSubjectMap()
   const due = dueLabel(task.due)
   const done = task.status === 'done'
   const sub = task.subtasks ?? []
@@ -55,6 +56,7 @@ export function TaskRow({ task, onOpen, showArea = true }: { task: Task; onOpen:
             </span>
           )}
           {task.status === 'doing' && <span className="text-amber-600">in Arbeit</span>}
+          {task.courseId && <SubjectChip subject={subjects.get(task.courseId)} className="py-0 text-[10px]" />}
           {task.category && <span>{task.category}</span>}
           {task.assigneeId && <span>→ {people.find((p) => p.id === task.assigneeId)?.name ?? '?'}</span>}
           {sub.length > 0 && (
@@ -156,6 +158,21 @@ export function TaskEditor({ task, onClose }: { task: Task; onClose: () => void 
               </Field>
             </>
           )}
+          {t.area === 'schule' && (
+            <>
+              <Field label="Art">
+                <Select value={t.category ?? ''} onChange={(e) => update(t.id, { category: e.target.value || undefined })}>
+                  <option value="">—</option>
+                  {SCHOOL_TASK_CATEGORIES.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Fach">
+                <SchoolSubjectSelect value={t.courseId} onChange={(id) => update(t.id, { courseId: id })} />
+              </Field>
+            </>
+          )}
           {t.area === 'abi' && (
             <Field label="Fach">
               <Select value={t.subjectId ?? ''} onChange={(e) => update(t.id, { subjectId: (e.target.value || null) as Task['subjectId'] })}>
@@ -217,7 +234,7 @@ export function QuickAdd({
 }) {
   const [text, setText] = useState('')
   const show = useToast((s) => s.show)
-  const parsed = text.trim() ? parseQuick(text, todayISO(), defaultArea) : null
+  const parsed = text.trim() ? parseInput(text, defaultArea) : null
   return (
     <form
       onSubmit={(e) => {

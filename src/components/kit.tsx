@@ -236,3 +236,43 @@ export function Section({ title, action, children }: { title: string; action?: R
     </div>
   )
 }
+
+// ---------------------------------------------------------------- Farbwahl
+
+const SWATCHES = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--cat-${n})`).concat('var(--cat-other)')
+
+/** Farbe aus der validierten Palette wählen (Aufklapp-Menü, liegt über Dialogen und wird nicht abgeschnitten). */
+export function SwatchPicker({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
+  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (pos) return setPos(null)
+    const r = e.currentTarget.getBoundingClientRect()
+    const h = 120
+    setPos({ top: r.bottom + h + 8 > window.innerHeight ? r.top - h - 4 : r.bottom + 4, left: Math.min(r.left, window.innerWidth - 136) })
+  }
+  return (
+    <>
+      <button type="button" onClick={toggle} className="block size-8 shrink-0 rounded-lg ring-1 ring-slate-200 dark:ring-slate-700" style={{ background: value }} aria-label="Farbe wählen" aria-expanded={!!pos} />
+      {pos && (
+        <>
+          <div className="fixed inset-0 z-[80]" onClick={() => setPos(null)} />
+          <div className="fixed z-[81] grid w-max grid-cols-3 gap-1.5 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900" style={pos}>
+            {(SWATCHES.includes(value) ? SWATCHES : [value, ...SWATCHES]).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => {
+                  onChange(c)
+                  setPos(null)
+                }}
+                className={cx('size-8 rounded-md', c === value && 'ring-2 ring-slate-900 ring-offset-1 dark:ring-white dark:ring-offset-slate-900')}
+                style={{ background: c }}
+                aria-label={c === 'var(--cat-other)' ? 'Grau' : `Farbe ${c.replace(/\D/g, '') || ''}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  )
+}

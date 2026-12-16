@@ -16,6 +16,8 @@ import { useStore } from '../store/store'
 import { useCore } from '../store/core'
 import { useStufe } from '../store/stufe'
 import { useKonzert } from '../store/konzert'
+import { useSchule } from '../store/schule'
+import { useLeben } from '../store/leben'
 import { Badge, Button, Callout, Card, Field, PageHeader, Select, SubjectDot, TextInput } from '../components/ui'
 import { Icon } from '../components/Icon'
 
@@ -251,13 +253,15 @@ function DangerCard() {
     useCore.getState().resetAll()
     useStufe.getState().resetAll()
     useKonzert.getState().resetAll()
+    useSchule.getState().resetAll()
+    useLeben.getState().resetAll()
     useCore.getState().markMigrated()
   }
   const [confirm, setConfirm] = useState('')
   return (
     <Card title="Alle Daten zurücksetzen" icon="alert">
       <p className="text-sm text-slate-500">
-        Löscht alles in diesem Browser: Noten, Lernstände, Aufgaben, Termine, Stufenliste, Abikonzert und Einstellungen. Lade vorher ein Backup herunter. Zum
+        Löscht alles in diesem Browser: Noten, Lernstände, Aufgaben, Termine, Stundenplan, Gewohnheiten, Journal, Notizen, Stufenliste, Abikonzert und Einstellungen. Lade vorher ein Backup herunter. Zum
         Bestätigen <strong>LÖSCHEN</strong> eintippen.
       </p>
       <div className="mt-3 flex gap-2">

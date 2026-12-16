@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { topicsOf } from '../content'
 import { SUBJECTS, SUBJECT_BY_ID } from '../content/subjects'
 import type { SubjectId } from '../content/types'
@@ -40,6 +41,12 @@ function TimerCard() {
   const setTimer = useStore((s) => s.setTimer)
   const setSettings = useStore((s) => s.setSettings)
   const addSession = useStore((s) => s.addSession)
+  // Fach aus dem Link übernehmen (z. B. Vorschlag „Lernblock Latein“ auf Heute), solange der Timer nicht läuft
+  const [params] = useSearchParams()
+  const wanted = params.get('fach') as SubjectId | null
+  useEffect(() => {
+    if (wanted && !running && timer.subjectId !== wanted && SUBJECTS.some((x) => x.id === wanted)) setTimer({ subjectId: wanted, topic: null })
+  }, [wanted])
 
   const logElapsed = (t: TimerState) => {
     const minutes = Math.round(elapsedMs(t) / 60000)

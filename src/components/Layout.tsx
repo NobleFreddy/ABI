@@ -70,6 +70,30 @@ const GROUPS: NavGroup[] = [
     icon: 'users',
     items: [{ to: '/stufe', label: 'Stufenliste', icon: 'users' }],
   },
+  {
+    id: 'schule',
+    label: 'Schule',
+    area: 'schule',
+    icon: 'book',
+    items: [
+      { to: '/schule', label: 'Übersicht', icon: 'home' },
+      { to: '/schule/stundenplan', label: 'Stundenplan', icon: 'clock' },
+      { to: '/schule/hausaufgaben', label: 'Hausaufgaben', icon: 'checkSquare' },
+      { to: '/schule/klausuren', label: 'Klausuren', icon: 'calendar' },
+      { to: '/schule/fehlzeiten', label: 'Fehlzeiten', icon: 'alert' },
+    ],
+  },
+  {
+    id: 'leben',
+    label: 'Ich',
+    area: 'privat',
+    icon: 'user',
+    items: [
+      { to: '/gewohnheiten', label: 'Gewohnheiten', icon: 'flame' },
+      { to: '/journal', label: 'Journal', icon: 'book' },
+      { to: '/notizen', label: 'Notizen & Ideen', icon: 'inbox' },
+    ],
+  },
 ]
 
 const OPEN_KEY = 'kompass-nav-open'
@@ -139,7 +163,7 @@ function NavRow({ it, onNavigate, inset }: { it: NavItem; onNavigate?: () => voi
   return (
     <NavLink
       to={it.to}
-      end={it.to === '/' || it.to === '/konzert' || it.to === '/abi'}
+      end={it.to === '/' || it.to === '/konzert' || it.to === '/abi' || it.to === '/schule'}
       onClick={onNavigate}
       className={({ isActive }) =>
         cx(
