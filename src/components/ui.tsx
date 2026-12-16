@@ -37,12 +37,12 @@ export function Card({
   return (
     <section
       className={cx(
-        'rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900',
+        'rounded-2xl border border-slate-200/70 bg-white dark:border-slate-800/80 dark:bg-slate-900/70',
         className,
       )}
     >
       {(title || action) && (
-        <header className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+        <header className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-1">
           <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
             {icon && <Icon name={icon} className="size-4 shrink-0 text-brand-500" />}
             <span className="truncate">{title}</span>
@@ -190,17 +190,29 @@ export function EmptyState({ icon = 'info', title, children }: { icon?: IconName
 const inputBase =
   'h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900'
 
+/** Basis-Klassen, aus denen Breite/Höhe entfernt werden, wenn className eigene vorgibt (sonst gewinnt evtl. w-full). */
+function baseFor(className?: string) {
+  if (!className) return inputBase
+  const own = className.split(/\s+/)
+  const hasW = own.some((c) => /^(w-|flex-1$)/.test(c))
+  const hasH = own.some((c) => /^h-/.test(c))
+  return inputBase
+    .split(' ')
+    .filter((c) => !(hasW && c === 'w-full') && !(hasH && c === 'h-9'))
+    .join(' ')
+}
+
 export function TextInput({ className, ...rest }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cx(inputBase, className)} {...rest} />
+  return <input className={cx(baseFor(className), className)} {...rest} />
 }
 
 export function TextArea({ className, ...rest }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cx(inputBase, 'h-auto min-h-20 py-2', className)} {...rest} />
+  return <textarea className={cx(inputBase.replace(' h-9', ''), 'h-auto min-h-20 py-2', className)} {...rest} />
 }
 
 export function Select({ className, children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cx(inputBase, 'pr-8', className)} {...rest}>
+    <select className={cx(baseFor(className), 'pr-8', className)} {...rest}>
       {children}
     </select>
   )

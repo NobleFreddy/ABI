@@ -1,6 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { Icon, type IconName } from './Icon'
+import { AreaDot, Toaster } from './kit'
+import { CommandPalette, usePalette } from './CommandPalette'
+import { useKonzert } from '../store/konzert'
+import type { AreaId } from '../lib/areas'
 import { cx } from './ui'
 import { useStore } from '../store/store'
 import { useBackup, daysSinceBackup, downloadBackup, reconnectBackupFile } from '../lib/backup'
@@ -8,33 +12,74 @@ import { daysBetween, formatClock, todayISO } from '../lib/dates'
 import { TimerController, useTimerDisplay } from './TimerController'
 import { SUBJECT_BY_ID } from '../content/subjects'
 
-const NAV: { group: string; items: { to: string; label: string; icon: IconName }[] }[] = [
-  { group: '', items: [{ to: '/', label: 'Start', icon: 'home' }] },
+interface NavItem {
+  to: string
+  label: string
+  icon: IconName
+}
+interface NavGroup {
+  id: string
+  label: string
+  area?: AreaId
+  icon: IconName
+  items: NavItem[]
+}
+
+const TOP: NavItem[] = [
+  { to: '/', label: 'Heute', icon: 'sun' },
+  { to: '/kalender', label: 'Kalender', icon: 'calendar' },
+  { to: '/aufgaben', label: 'Aufgaben', icon: 'checkSquare' },
+]
+
+const GROUPS: NavGroup[] = [
   {
-    group: 'Noten & Abi',
+    id: 'abi',
+    label: 'Abi',
+    area: 'abi',
+    icon: 'grades',
     items: [
+      { to: '/abi', label: 'Übersicht', icon: 'home' },
       { to: '/noten', label: 'Noten & Kurse', icon: 'grades' },
       { to: '/rechner', label: 'Abi-Rechner', icon: 'calculator' },
-      { to: '/simulation', label: 'Abi-Simulation', icon: 'sparkles' },
-    ],
-  },
-  {
-    group: 'Lernen',
-    items: [
-      { to: '/lernplan', label: 'Lernplan & Themen', icon: 'map' },
+      { to: '/simulation', label: 'Simulation', icon: 'sparkles' },
+      { to: '/lernplan', label: 'Lernplan', icon: 'map' },
       { to: '/karteikarten', label: 'Karteikarten', icon: 'cards' },
       { to: '/quiz', label: 'Quiz', icon: 'quiz' },
       { to: '/timer', label: 'Lern-Timer', icon: 'timer' },
     ],
   },
   {
-    group: 'Organisation',
+    id: 'konzert',
+    label: 'Abikonzert',
+    area: 'konzert',
+    icon: 'music',
     items: [
-      { to: '/kalender', label: 'Kalender & To-dos', icon: 'calendar' },
-      { to: '/einstellungen', label: 'Einstellungen & Backup', icon: 'settings' },
+      { to: '/konzert', label: 'Übersicht', icon: 'home' },
+      { to: '/konzert/programm', label: 'Programm', icon: 'list' },
+      { to: '/konzert/proben', label: 'Proben', icon: 'mic' },
+      { to: '/konzert/aufgaben', label: 'Aufgaben', icon: 'checkSquare' },
+      { to: '/konzert/kasse', label: 'Kasse & Tickets', icon: 'wallet' },
+      { to: '/konzert/material', label: 'Material', icon: 'package' },
+      { to: '/konzert/live', label: 'Live-Modus', icon: 'play' },
     ],
   },
+  {
+    id: 'stufe',
+    label: 'Stufe',
+    area: 'stufe',
+    icon: 'users',
+    items: [{ to: '/stufe', label: 'Stufenliste', icon: 'users' }],
+  },
 ]
+
+const OPEN_KEY = 'kompass-nav-open'
+function loadOpen(): Record<string, boolean> {
+  try {
+    return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
 
 function useApplyTheme() {
   const theme = useStore((s) => s.settings.theme)
@@ -52,18 +97,26 @@ function useApplyTheme() {
 
 function Countdown() {
   const dates = useStore((s) => s.settings.examDates)
+  const konzert = useKonzert((s) => s.info)
   const today = todayISO()
-  const next = Object.entries(dates)
-    .map(([id, d]) => ({ id, d, days: daysBetween(today, d) }))
+  const list = [
+    ...Object.entries(dates).map(([id, d]) => ({ label: `Abi ${SUBJECT_BY_ID[id as keyof typeof SUBJECT_BY_ID]?.name ?? ''}`, d, area: 'abi' as AreaId })),
+    ...(konzert.date ? [{ label: konzert.title || 'Abikonzert', d: konzert.date, area: 'konzert' as AreaId }] : []),
+  ]
+    .map((x) => ({ ...x, days: daysBetween(today, x.d) }))
     .filter((x) => x.days >= 0)
-    .sort((a, b) => a.days - b.days)[0]
+    .sort((a, b) => a.days - b.days)
+  const next = list[0]
   if (!next) return null
-  const subj = SUBJECT_BY_ID[next.id as keyof typeof SUBJECT_BY_ID]
   return (
-    <div className="rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 p-3 text-white shadow-sm">
-      <div className="text-xs opacity-80">Nächste Abiprüfung</div>
-      <div className="tabular text-2xl font-bold">{next.days === 0 ? 'Heute!' : `${next.days} Tage`}</div>
-      <div className="truncate text-xs opacity-90">{subj?.name}</div>
+    <div className="rounded-xl border border-slate-200/70 px-3 py-2.5 dark:border-slate-800">
+      <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+        <AreaDot area={next.area} className="size-1.5" /> Als Nächstes
+      </div>
+      <div className="mt-0.5 flex items-baseline justify-between gap-2">
+        <span className="truncate text-sm font-medium">{next.label}</span>
+        <span className="tabular shrink-0 text-sm font-semibold">{next.days === 0 ? 'heute' : `${next.days} T.`}</span>
+      </div>
     </div>
   )
 }
@@ -82,52 +135,110 @@ function TimerPill() {
   )
 }
 
-function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+function NavRow({ it, onNavigate, inset }: { it: NavItem; onNavigate?: () => void; inset?: boolean }) {
   return (
-    <nav className="flex h-full flex-col gap-4 overflow-y-auto p-4">
-      <div className="flex items-center gap-2 px-1">
-        <div className="flex size-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-          <Icon name="target" className="size-5" />
+    <NavLink
+      to={it.to}
+      end={it.to === '/' || it.to === '/konzert' || it.to === '/abi'}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        cx(
+          'flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors',
+          inset && 'pl-8',
+          isActive
+            ? 'bg-slate-900/[0.06] text-slate-900 dark:bg-white/10 dark:text-white'
+            : 'text-slate-500 hover:bg-slate-900/[0.04] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100',
+        )
+      }
+    >
+      {!inset && <Icon name={it.icon} className="size-4" />}
+      {it.label}
+    </NavLink>
+  )
+}
+
+function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const loc = useLocation()
+  const [openMap, setOpenMap] = useState<Record<string, boolean>>(loadOpen)
+  const setPalette = usePalette((s) => s.setOpen)
+  const isIn = (g: NavGroup) => g.items.some((i) => (i.to === '/' ? loc.pathname === '/' : loc.pathname === i.to || loc.pathname.startsWith(i.to + '/')))
+  const toggle = (id: string, current: boolean) => {
+    const next = { ...openMap, [id]: !current }
+    setOpenMap(next)
+    try {
+      localStorage.setItem(OPEN_KEY, JSON.stringify(next))
+    } catch {
+      /* egal */
+    }
+  }
+  return (
+    <nav className="flex h-full flex-col gap-4 overflow-y-auto px-3 py-4">
+      <div className="flex items-center gap-2.5 px-2">
+        <div className="flex size-8 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+          <Icon name="compass" className="size-[18px]" />
         </div>
-        <div>
-          <div className="font-bold leading-tight">Abi-Cockpit</div>
-          <div className="text-xs text-slate-500 dark:text-slate-400">NRW · Abitur 2027</div>
+        <div className="leading-tight">
+          <div className="font-semibold tracking-tight">Kompass</div>
+          <div className="text-[11px] text-slate-500">Plan & Leben</div>
         </div>
       </div>
+      <button
+        onClick={() => {
+          setPalette(true)
+          onNavigate?.()
+        }}
+        className="flex items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 text-left text-[13px] text-slate-400 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900"
+      >
+        <Icon name="search" className="size-4" />
+        <span className="flex-1">Suchen oder anlegen</span>
+        <kbd className="rounded border border-slate-200 px-1 text-[10px] dark:border-slate-700">Strg K</kbd>
+      </button>
       <Countdown />
       <TimerPill />
-      <div className="flex flex-col gap-4">
-        {NAV.map((g) => (
-          <div key={g.group || 'main'}>
-            {g.group && (
-              <div className="mb-1 px-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">{g.group}</div>
-            )}
-            <ul className="space-y-0.5">
-              {g.items.map((it) => (
-                <li key={it.to}>
-                  <NavLink
-                    to={it.to}
-                    end={it.to === '/'}
-                    onClick={onNavigate}
-                    className={({ isActive }) =>
-                      cx(
-                        'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
-                        isActive
-                          ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100',
-                      )
-                    }
-                  >
-                    <Icon name={it.icon} className="size-4.5" />
-                    {it.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <ul className="space-y-0.5">
+        {TOP.map((it) => (
+          <li key={it.to}>
+            <NavRow it={it} onNavigate={onNavigate} />
+          </li>
         ))}
+      </ul>
+      <div className="space-y-1">
+        <div className="px-2.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Bereiche</div>
+        {GROUPS.map((g) => {
+          const active = isIn(g)
+          const open = openMap[g.id] ?? active
+          return (
+            <div key={g.id}>
+              <button
+                onClick={() => toggle(g.id, open)}
+                className={cx(
+                  'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors',
+                  active ? 'text-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100',
+                )}
+              >
+                <span className="flex size-4 items-center justify-center">
+                  {g.area ? <AreaDot area={g.area} className="size-2.5" /> : <Icon name={g.icon} className="size-4" />}
+                </span>
+                <span className="flex-1 text-left">{g.label}</span>
+                <Icon name={open ? 'chevronDown' : 'chevronRight'} className="size-3.5 opacity-50" />
+              </button>
+              {open && (
+                <ul className="mt-0.5 space-y-0.5">
+                  {g.items.map((it) => (
+                    <li key={it.to}>
+                      <NavRow it={it} onNavigate={onNavigate} inset />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )
+        })}
       </div>
-      <BackupMini />
+      <div className="mt-auto space-y-2">
+        <NavRow it={{ to: '/einstellungen', label: 'Einstellungen & Backup', icon: 'settings' }} onNavigate={onNavigate} />
+        <BackupMini />
+      </div>
     </nav>
   )
 }
@@ -140,7 +251,7 @@ function BackupMini() {
   return (
     <NavLink
       to="/einstellungen"
-      className="mt-auto flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:hover:bg-slate-800"
+      className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-500 hover:bg-slate-900/[0.04] dark:hover:bg-white/5"
     >
       <Icon name="shield" className={cx('size-4', ok ? 'text-emerald-500' : 'text-amber-500')} />
       <span>
@@ -212,12 +323,14 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh lg:flex">
       <TimerController />
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r border-slate-200 bg-white lg:block dark:border-slate-800 dark:bg-slate-900">
+      <CommandPalette />
+      <Toaster />
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-slate-200/70 bg-[#fbfbfc] lg:block dark:border-slate-800/80 dark:bg-[#0e1118]">
         <Sidebar />
       </aside>
 
       {/* Mobile Kopfzeile */}
-      <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white/90 px-4 py-2.5 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
+      <div className="no-print sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200/70 bg-white/90 px-4 py-2.5 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
         <button
           onClick={() => setOpen(true)}
           className="rounded-lg p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -225,9 +338,16 @@ export function Layout({ children }: { children: ReactNode }) {
         >
           <Icon name="menu" />
         </button>
-        <div className="font-bold">Abi-Cockpit</div>
-        <div className="ml-auto">
+        <div className="font-semibold tracking-tight">Kompass</div>
+        <div className="ml-auto flex items-center gap-2">
           <TimerPill />
+          <button
+            onClick={() => usePalette.getState().setOpen(true)}
+            className="rounded-lg p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+            aria-label="Suchen oder anlegen"
+          >
+            <Icon name="search" />
+          </button>
         </div>
       </div>
       {open && (

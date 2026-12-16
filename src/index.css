@@ -31,6 +31,12 @@ html {
   --seq-2: #6da7ec;
   --seq-3: #2a78d6;
   --seq-4: #184f95;
+  /* Lebensbereiche */
+  --area-abi: #6366f1;
+  --area-konzert: #e11d48;
+  --area-stufe: #d97706;
+  --area-schule: #0284c7;
+  --area-privat: #059669;
 }
 html.dark {
   color-scheme: dark;
@@ -46,10 +52,15 @@ html.dark {
   --seq-2: #256abf;
   --seq-3: #3987e5;
   --seq-4: #86b6ef;
+  --area-abi: #818cf8;
+  --area-konzert: #fb7185;
+  --area-stufe: #fbbf24;
+  --area-schule: #38bdf8;
+  --area-privat: #34d399;
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  @apply bg-[#f7f8fa] text-slate-900 antialiased dark:bg-[#0b0e14] dark:text-slate-100;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -91,5 +102,40 @@ body {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Toast */
+.toast-in {
+  animation: toast-in 0.2s ease-out;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Drucken: nur der Inhalt */
+@media print {
+  aside,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  section {
+    break-inside: avoid;
+    border-color: #ddd !important;
   }
 }

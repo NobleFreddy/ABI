@@ -6,17 +6,30 @@
  * Ein späterer Sync-Adapter (z. B. Supabase) kann hier ergänzt werden.
  */
 import { create } from 'zustand'
-import { useStore, pickData, normalizeData, SCHEMA_VERSION } from '../store/store'
+import { useStore, pickData, normalizeData } from '../store/store'
 import type { AppData } from '../store/types'
+import { useCore, pickCore, normalizeCore, type CoreData } from '../store/core'
+import { useStufe, pickStufe, normalizeStufe, type StufeData } from '../store/stufe'
+import { useKonzert, pickKonzert, normalizeKonzert, type KonzertData } from '../store/konzert'
 import { todayISO } from './dates'
 
-const APP_ID = 'abi-cockpit'
+const APP_ID = 'kompass'
+const LEGACY_APP_ID = 'abi-cockpit'
+const BACKUP_SCHEMA = 2
+
+/** Alle Bereiche in einer Datei. */
+export interface Bundle {
+  abi: AppData
+  core: CoreData
+  stufe: StufeData
+  konzert: KonzertData
+}
 
 export interface BackupFile {
   app: typeof APP_ID
   schema: number
   exportedAt: string
-  data: AppData
+  data: Bundle
 }
 
 // ------------------------------------------------------------ Typen der File System Access API
@@ -84,7 +97,17 @@ let handle: FSHandle | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
 
 export function buildBackup(): BackupFile {
-  return { app: APP_ID, schema: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data: pickData(useStore.getState()) }
+  return {
+    app: APP_ID,
+    schema: BACKUP_SCHEMA,
+    exportedAt: new Date().toISOString(),
+    data: {
+      abi: pickData(useStore.getState()),
+      core: pickCore(useCore.getState()),
+      stufe: pickStufe(useStufe.getState()),
+      konzert: pickKonzert(useKonzert.getState()),
+    },
+  }
 }
 
 async function writeToFile() {
@@ -134,7 +157,7 @@ export async function initBackup() {
     /* kein Handle gespeichert */
   }
 
-  // Änderungen am Store → verzögert in die Datei schreiben
+  // Änderungen in irgendeinem Bereich → verzögert in die Datei schreiben
   let prev = useStore.getState()
   useStore.subscribe((s) => {
     const changed = (Object.keys(s) as (keyof typeof s)[]).some(
@@ -143,6 +166,9 @@ export async function initBackup() {
     prev = s
     if (changed) scheduleWrite()
   })
+  useCore.subscribe(() => scheduleWrite())
+  useStufe.subscribe(() => scheduleWrite())
+  useKonzert.subscribe(() => scheduleWrite())
 }
 
 /** Datei auswählen und sofort sichern (muss durch Klick ausgelöst werden). */
@@ -151,8 +177,8 @@ export async function connectBackupFile() {
   if (!pick) return
   try {
     const h = await pick({
-      suggestedName: 'abi-cockpit-backup.json',
-      types: [{ description: 'Abi-Cockpit Backup', accept: { 'application/json': ['.json'] } }],
+      suggestedName: 'kompass-backup.json',
+      types: [{ description: 'Kompass Backup', accept: { 'application/json': ['.json'] } }],
     })
     handle = h
     await saveHandle(h)
@@ -190,7 +216,7 @@ export function downloadBackup() {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `abi-cockpit-backup-${todayISO()}.json`
+  a.download = `kompass-backup-${todayISO()}.json`
   document.body.appendChild(a)
   a.click()
   a.remove()
@@ -198,30 +224,55 @@ export function downloadBackup() {
   useStore.getState().markBackup()
 }
 
-/** Backup-Datei prüfen. Wirft einen Fehler mit verständlicher Meldung. */
-export function parseBackup(text: string): AppData {
+/**
+ * Backup-Datei prüfen. Akzeptiert neue Kompass-Backups und alte Abi-Cockpit-Backups.
+ * Wirft einen Fehler mit verständlicher Meldung.
+ */
+export function parseBackup(text: string): Partial<Bundle> {
   let json: unknown
   try {
     json = JSON.parse(text)
   } catch {
     throw new Error('Die Datei ist keine gültige JSON-Datei.')
   }
-  const f = json as Partial<BackupFile>
-  if (!f || f.app !== APP_ID || typeof f.data !== 'object' || f.data == null) {
-    throw new Error('Das ist keine Backup-Datei vom Abi-Cockpit.')
+  const f = json as { app?: string; schema?: number; data?: unknown }
+  if (!f || typeof f.data !== 'object' || f.data == null) throw new Error('Das ist keine Backup-Datei von Kompass.')
+
+  if (f.app === LEGACY_APP_ID) {
+    // altes Format: nur Abi-Daten
+    const d = f.data as Partial<AppData>
+    if (!Array.isArray(d.courses)) throw new Error('Im Backup fehlen die Kursdaten.')
+    return { abi: normalizeData(d) }
   }
-  if (typeof f.schema === 'number' && f.schema > SCHEMA_VERSION) {
+  if (f.app !== APP_ID) throw new Error('Das ist keine Backup-Datei von Kompass.')
+  if (typeof f.schema === 'number' && f.schema > BACKUP_SCHEMA) {
     throw new Error('Das Backup stammt aus einer neueren Version der App.')
   }
-  const d = f.data as Partial<AppData>
-  if (!Array.isArray(d.courses)) throw new Error('Im Backup fehlen die Kursdaten.')
-  return normalizeData(d)
+  const b = f.data as Partial<Record<keyof Bundle, unknown>>
+  const out: Partial<Bundle> = {}
+  if (b.abi && typeof b.abi === 'object') {
+    const a = b.abi as Partial<AppData>
+    if (!Array.isArray(a.courses)) throw new Error('Im Backup fehlen die Kursdaten.')
+    out.abi = normalizeData(a)
+  }
+  if (b.core && typeof b.core === 'object') out.core = normalizeCore(b.core as Partial<CoreData>)
+  if (b.stufe && typeof b.stufe === 'object') out.stufe = normalizeStufe(b.stufe as Partial<StufeData>)
+  if (b.konzert && typeof b.konzert === 'object') out.konzert = normalizeKonzert(b.konzert as Partial<KonzertData>)
+  if (Object.keys(out).length === 0) throw new Error('Das Backup enthält keine Daten.')
+  return out
+}
+
+/** Spielt ein geprüftes Backup ein. Bereiche, die im Backup fehlen, bleiben unverändert. */
+export function applyBackup(b: Partial<Bundle>) {
+  if (b.abi) useStore.getState().replaceAll(b.abi)
+  if (b.core) useCore.getState().replaceAll(b.core)
+  if (b.stufe) useStufe.getState().replaceAll(b.stufe)
+  if (b.konzert) useKonzert.getState().replaceAll(b.konzert)
 }
 
 export async function importBackupFile(file: File) {
-  const text = await file.text()
-  const data = parseBackup(text)
-  useStore.getState().replaceAll(data)
+  const data = parseBackup(await file.text())
+  applyBackup(data)
   return data
 }
 

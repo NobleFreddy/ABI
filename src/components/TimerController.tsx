@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../store/store'
 import { formatClock, todayISO } from '../lib/dates'
 
-const BASE_TITLE = 'Abi-Cockpit 2027'
+const BASE_TITLE = 'Kompass'
 
 export function elapsedMs(t: { accumulatedMs: number; running: boolean; startedAt: number | null }, now = Date.now()) {
   return t.accumulatedMs + (t.running && t.startedAt ? now - t.startedAt : 0)

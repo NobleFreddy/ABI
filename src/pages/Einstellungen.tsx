@@ -13,6 +13,9 @@ import {
 import { formatDate } from '../lib/dates'
 import { SUBJECTS } from '../content/subjects'
 import { useStore } from '../store/store'
+import { useCore } from '../store/core'
+import { useStufe } from '../store/stufe'
+import { useKonzert } from '../store/konzert'
 import { Badge, Button, Callout, Card, Field, PageHeader, Select, SubjectDot, TextInput } from '../components/ui'
 import { Icon } from '../components/Icon'
 
@@ -44,7 +47,7 @@ function BackupCard() {
   return (
     <Card title="Datensicherung" icon="shield">
       <Callout tone="green" icon="check">
-        <strong>Deine Daten sind sicher gespeichert.</strong> Jede Änderung wird sofort im Browser gespeichert – auch wenn du
+        <strong>Deine Daten sind sicher gespeichert.</strong> Jede Änderung in allen Bereichen wird sofort im Browser gespeichert – auch wenn du
         die Seite oder den Browser schließt, ist beim nächsten Öffnen alles wieder da.
         {persisted && ' Der Browser hat dauerhaften Speicher zugesagt.'}
       </Callout>
@@ -243,12 +246,18 @@ function GeneralCard() {
 }
 
 function DangerCard() {
-  const resetAll = useStore((s) => s.resetAll)
+  const resetAll = () => {
+    useStore.getState().resetAll()
+    useCore.getState().resetAll()
+    useStufe.getState().resetAll()
+    useKonzert.getState().resetAll()
+    useCore.getState().markMigrated()
+  }
   const [confirm, setConfirm] = useState('')
   return (
     <Card title="Alle Daten zurücksetzen" icon="alert">
       <p className="text-sm text-slate-500">
-        Löscht alle Noten, Lernstände, Termine und Einstellungen in diesem Browser. Lade vorher ein Backup herunter. Zum
+        Löscht alles in diesem Browser: Noten, Lernstände, Aufgaben, Termine, Stufenliste, Abikonzert und Einstellungen. Lade vorher ein Backup herunter. Zum
         Bestätigen <strong>LÖSCHEN</strong> eintippen.
       </p>
       <div className="mt-3 flex gap-2">

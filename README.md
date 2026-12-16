@@ -1,6 +1,12 @@
-# Abi-Cockpit 2027
+# Kompass
 
-Deine persönliche Web-App für das **Abitur 2027 in NRW**: Noten, Abi-Schnitt, Lernplan, Karteikarten, Quiz, Lern-Timer und Termine an einem Ort.
+Deine persönliche Web-App, um Plan und Leben zu organisieren. Ein zentraler Tagesüberblick, ein gemeinsamer Kalender und eine Aufgabenliste, dazu eigene Bereiche:
+
+- **Abi 2027 (NRW):** Noten, Abi-Schnitt, Simulation, Lernplan, Karteikarten, Quiz und Lern-Timer
+- **Abikonzert:** Programm und Ablauf, Proben mit Anwesenheit, Aufgaben-Board, Kasse und Tickets, Material und ein Live-Modus für den Konzertabend
+- **Stufe:** Stufenliste mit eigenen Feldern pro Person (z. B. Pulli-Größe, bezahlt, Instrument)
+
+> **Alles bleibt auf deinem Gerät.** Es gibt keinen Login und keinen Server. Auch die Daten deiner Mitschüler in der Stufenliste verlassen deinen Browser nicht – sie landen nur in deinen eigenen Backup-Dateien.
 
 **Deine Abiturfächer:**
 1. Geographie (LK, schriftlich)
@@ -58,7 +64,7 @@ Verloren gehen könnten die Daten nur, wenn du die **Browserdaten löschst** (Co
    - Wähle einmal eine Datei, am besten in OneDrive oder Dokumente.
    - Ab dann speichert die App jede Änderung zusätzlich dorthin.
    - Nach einem Neustart fragt der Browser eventuell einmal nach Erlaubnis („Backup wieder verbinden“).
-2. **Backup herunterladen / wiederherstellen:** Die Datei enthält alle Daten und lässt sich jederzeit wieder einspielen, auch auf einem anderen PC.
+2. **Backup herunterladen / wiederherstellen:** Die Datei enthält alle Daten aus allen Bereichen und lässt sich jederzeit wieder einspielen, auch auf einem anderen PC. Backups aus dem alten Abi-Cockpit lassen sich weiterhin einspielen.
 
 Wenn länger als 7 Tage kein Backup gemacht wurde, erinnert dich die App daran.
 
@@ -66,9 +72,49 @@ Wenn länger als 7 Tage kein Backup gemacht wurde, erinnert dich die App daran.
 
 ## Funktionen
 
-| Bereich | Was du damit machst |
+### Für alles
+
+| Seite | Was du damit machst |
 |---|---|
-| **Start** | Countdown zu jeder Prüfung, Abi-Prognose, Lernfortschritt, fällige Karteikarten, Termine, To-dos |
+| **Heute** | Begrüßung mit Kurzlage, Schnellerfassung, was heute ansteht, die nächsten 7 Tage, Vorschläge „Als Nächstes“ (Überfälliges, Konflikte mit Abiprüfungen, fehlende Anwesenheit, gefährdete Konzertnummern …), Kacheln für Abi und Konzert, Wochenrückblick |
+| **Kalender** | Alle Bereiche in einem Kalender: Abiprüfungen, eigene Termine, Proben, Konzert und fällige Aufgaben. Filter nach Bereich, Warnung bei Terminen an Prüfungstagen, Export als `.ics` fürs Handy |
+| **Aufgaben** | Eine Liste für alles, gruppiert nach Überfällig, Heute, Diese Woche, Später. Mit Bereich, Priorität, Unteraufgaben und Notizen |
+| **Suche (Strg + K)** | Seiten, Aufgaben, Personen, Programmpunkte, Proben und Abi-Themen finden – oder direkt etwas Neues anlegen |
+
+### Schnellerfassung
+
+Im Feld auf „Heute“ oder in der Suche einfach losschreiben:
+
+| Eingabe | Ergebnis |
+|---|---|
+| `Plakate drucken morgen #konzert !` | Aufgabe im Bereich Abikonzert, fällig morgen, wichtig |
+| `Probe Fr 17 Uhr @Aula` | Probe am nächsten Freitag um 17 Uhr in der Aula |
+| `Zahnarzt 12.01. 15:30` | Termin mit Datum und Uhrzeit |
+| `Vokabeln in 3 Tagen #abi` | Abi-Aufgabe in drei Tagen |
+
+Erkannt werden `heute`, `morgen`, `übermorgen`, Wochentage, `in N Tagen/Wochen`, Daten wie `12.01.`, Uhrzeiten wie `17:30` oder `17 Uhr`, `#abi #konzert #stufe #schule #privat`, `!` für wichtig und `@Ort` (Leerzeichen als `_`).
+
+### Abikonzert
+
+| Seite | Was du damit machst |
+|---|---|
+| **Übersicht** | Countdown, Kennzahlen, Hinweise auf Probleme, Kurzablauf, Eckdaten (Datum, Ort, Ticketpreis, Plätze, Budget) |
+| **Programm** | Nummern per Drag & Drop sortieren, Dauer und Umbauzeit, automatisch berechnete Startzeiten, Mitwirkende aus der Stufenliste, Technikbedarf, Status, Druckansicht |
+| **Proben** | Einzelne oder wöchentliche Proben, Anwesenheit mit einem Klick (da, verspätet, entschuldigt, fehlt), Protokoll. Auswertung mit Quote pro Person und Warnung, wenn bei einer Nummer jemand oft fehlt |
+| **Aufgaben** | Board mit Offen, In Arbeit und Erledigt, Kategorien und Verantwortlichen |
+| **Kasse & Tickets** | Ticketverkäufe pro Verkäufer:in, offene Beträge, Einnahmen und Ausgaben, Budget |
+| **Material** | Was fehlt, ist organisiert oder schon da, wer sich kümmert, was zurückgegeben werden muss |
+| **Live-Modus** | Große Anzeige für den Konzertabend: aktuelle und nächste Nummer, Zeit pro Nummer, Verzug zum Zeitplan. Weiter mit → oder Leertaste |
+
+### Stufe
+
+Die **Stufenliste** nimmt Namen einzeln oder als ganze Liste auf (ein Name pro Zeile). Pro Person gibt es Tags (Band, Chor, Technik …), Instrument, Kontakt, Notizen und **eigene Felder**, z. B. Auswahl, Häkchen, Zahl oder Datum. Bei jeder Person siehst du ihre Probenquote, ihre Nummern, offene Aufgaben und verkaufte Tickets.
+
+### Abi
+
+| Seite | Was du damit machst |
+|---|---|
+| **Übersicht** | Countdown zu jeder Prüfung, Abi-Prognose, Lernfortschritt, fällige Karteikarten, Abi-Termine und Abi-Aufgaben |
 | **Noten & Kurse** | Halbjahresnoten Q1.1–Q2.2 (0–15 Punkte), Prognosen markieren, Einzelnoten (Klausuren/sonstige Mitarbeit) mit Notenvorschlag, Pflichtkurse markieren |
 | **Abi-Rechner** | Offizielle Berechnung nach APO-GOSt NRW: Block I mit automatischer Auswahl der besten 35–40 Kurse, Defizitprüfung, Block II mit mündlicher Zusatzprüfung, Zielrechner, Was-wäre-wenn |
 | **Abi-Simulation** | Hochrechnung des ganzen Abis aus den bisherigen Noten. Kommazahlen mit bis zu 3 Nachkommastellen, exakte Werte auf 3 Nachkommastellen, Rundung einstellbar (sicher/abrunden, mathematisch, optimistisch/aufrunden), schlechtester/realistischer/bester Fall |
@@ -76,9 +122,12 @@ Wenn länger als 7 Tage kein Backup gemacht wurde, erinnert dich die App daran.
 | **Karteikarten** | Rund 390 vorbereitete Karten plus eigene. Wiederholung mit Spaced Repetition (SM-2), Formeln werden schön dargestellt |
 | **Quiz** | Rund 150 Multiple-Choice-Fragen mit Erklärungen, pro Thema oder gemischt, falsche Fragen gezielt wiederholen |
 | **Lern-Timer** | Pomodoro und Stoppuhr, Lernzeit pro Fach, Wochenziel, Lernserie, Diagramme und Aktivitäts-Heatmap |
-| **Kalender & To-dos** | Offizielle Abi-Termine 2027 sind eingetragen, dazu eigene Klausuren, Vorabi, Abgaben und Aufgaben |
+
+Die offiziellen Abi-Termine 2027 stehen automatisch im Kalender. Frühere Abi-To-dos und -Termine wurden beim ersten Start einmalig in die zentrale Aufgabenliste und den Kalender übernommen.
 
 ### Tastenkürzel
+
+**Überall:** Strg + K (Mac: Cmd + K) öffnet Suche und Schnellerfassung.
 
 **Karteikarten:**
 - Leertaste: Antwort zeigen
@@ -87,6 +136,8 @@ Wenn länger als 7 Tage kein Backup gemacht wurde, erinnert dich die App daran.
 **Quiz:**
 - 1–4: Antwort wählen
 - Enter: nächste Frage
+
+**Live-Modus:** → oder Leertaste: nächste Nummer, ←: zurück
 
 ---
 
@@ -134,7 +185,9 @@ npm run build
 
 - **Technik:** Vite, React, TypeScript, Tailwind CSS 4, Zustand (persist), KaTeX
 - **Rechenlogik:** `src/lib/abi-calc.ts`, `src/lib/abi-simulation.ts` (mit Tests)
+- **Bereiche:** `src/lib/areas.ts`; zentrale Aufgaben und Termine in `src/store/core.ts`, Stufenliste in `src/store/stufe.ts`, Abikonzert in `src/store/konzert.ts` (Berechnungen in `src/lib/konzert.ts`)
+- **Schnellerfassung:** `src/lib/quick.ts` (mit Tests)
 - **Lerninhalte:** `src/content/*.cards.ts` (Themenbäume in `src/content/<fach>.ts`)
-- **Datenspeicherung und Backup:** `src/store/store.ts`, `src/lib/backup.ts`
+- **Datenspeicherung und Backup:** je Bereich ein eigener Speicher im Browser; `src/lib/backup.ts` sichert alle zusammen in eine Datei
 
 Hier ließe sich später auch eine Synchronisation ergänzen, z. B. für das Handy.

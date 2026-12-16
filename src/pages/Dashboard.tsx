@@ -9,23 +9,18 @@ import { activityStreak, minutesThisWeek } from '../lib/study'
 import { daysBetween, formatDate, formatMinutes, todayISO } from '../lib/dates'
 import { ALL_TOPICS } from '../content'
 import { useAgenda, AgendaRow } from './Kalender'
+import { useCore } from '../store/core'
 import { Badge, ButtonLink, Card, Checkbox, ProgressBar, SubjectDot } from '../components/ui'
 import { Icon } from '../components/Icon'
 
 export function Dashboard() {
-  const name = useStore((s) => s.settings.name)
   const today = todayISO()
-  const hour = new Date().getHours()
-  const greet = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend'
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {greet}
-          {name ? `, ${name}` : ''}!
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">{formatDate(today)} · Dein Abi-Cockpit für 2027</p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Abi 2027</h1>
+        <p className="mt-1 text-sm text-slate-500">{formatDate(today)} · Geographie LK, Latein LK, Mathematik GK, Biologie GK</p>
       </div>
       <Countdowns />
       <div className="grid gap-6 lg:grid-cols-3">
@@ -212,7 +207,7 @@ function TodayCard() {
 function UpcomingCard() {
   const agenda = useAgenda()
   const today = todayISO()
-  const upcoming = agenda.filter((a) => a.date >= today).slice(0, 6)
+  const upcoming = agenda.filter((a) => a.date >= today && a.area === 'abi').slice(0, 6)
   return (
     <Card title="Nächste Termine" icon="calendar" action={<ButtonLink to="/kalender">Kalender</ButtonLink>}>
       {upcoming.length === 0 ? (
@@ -229,16 +224,16 @@ function UpcomingCard() {
 }
 
 function TodoCard() {
-  const todos = useStore((s) => s.todos)
-  const toggle = useStore((s) => s.toggleTodo)
+  const todos = useCore((s) => s.tasks)
+  const toggle = useCore((s) => s.toggleTask)
   const open = todos
-    .filter((t) => !t.done)
+    .filter((t) => t.area === 'abi' && t.status !== 'done')
     .sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999') || a.priority - b.priority)
     .slice(0, 6)
   return (
-    <Card title="Offene To-dos" icon="check" action={<ButtonLink to="/kalender">Alle</ButtonLink>}>
+    <Card title="Offene Abi-Aufgaben" icon="check" action={<ButtonLink to="/aufgaben">Alle</ButtonLink>}>
       {open.length === 0 ? (
-        <p className="text-sm text-slate-500">Keine offenen Aufgaben. Leg im Kalender neue an.</p>
+        <p className="text-sm text-slate-500">Keine offenen Abi-Aufgaben. Mit „#abi“ in der Schnellerfassung landen neue hier.</p>
       ) : (
         <ul className="space-y-2">
           {open.map((t) => (
