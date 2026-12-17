@@ -1,4 +1,5 @@
-// Kompass: Konten anlegen über Einladungslinks, einmalige Admin-Einrichtung, Admin setzt Passwörter.
+// Kompass: Konten anlegen über Einladungslinks (Benutzername + Passwort), einmalige Admin-Einrichtung,
+// Admin setzt Passwörter und entfernt Mitglieder.
 // Läuft mit der Service-Rolle; prüft selbst, wer was darf (verify_jwt = false, weil Eingeladene noch kein Konto haben).
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -18,6 +19,62 @@ const fail = (error: string, status = 400) => json({ ok: false, error }, status)
 async function sha256(s: string) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('')
+}
+
+// Mitglieder: Benutzername statt E-Mail. Gleiche Regeln wie src/lib/username.ts und die Datenbank.
+// Intern bekommt jedes Mitgliedskonto die nie benutzte Adresse <benutzername>@mitglieder.noblefreddy.github.io.
+const MEMBER_DOMAIN = 'mitglieder.noblefreddy.github.io'
+const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/
+function normalizeUsername(raw: string) {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, '.')
+    .replace(/[^a-z0-9._-]/g, '')
+    .replace(/([._-])[._-]+/g, '$1')
+    .replace(/^[._-]+/, '')
+    .slice(0, 30)
+    .replace(/[._-]+$/, '')
+}
+
+type MemberUser = { id: string; created: boolean } | { error: string; status: number }
+
+/** Mitgliedskonto anlegen. Lehnt Supabase Auth die interne Adresse ab, wird es direkt in der Datenbank angelegt. */
+async function createMemberUser(username: string, password: string, name: string): Promise<MemberUser> {
+  const email = `${username}@${MEMBER_DOMAIN}`
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { name, username },
+    app_metadata: { created_by: 'kompass' },
+  })
+  if (data?.user) {
+    console.log('mitglied angelegt (auth)')
+    return { id: data.user.id, created: true }
+  }
+  const code = (error as { code?: string } | null)?.code ?? ''
+  const msg = error?.message ?? ''
+  if (code === 'email_exists' || /already|registered|exists/i.test(msg)) {
+    // dieselbe Person tritt mit ihrem alten Passwort wieder bei
+    const anon = createClient(URL_, ANON, { auth: { persistSession: false, autoRefreshToken: false } })
+    const { data: s } = await anon.auth.signInWithPassword({ email, password })
+    if (s?.user) return { id: s.user.id, created: false }
+    return { error: 'Diesen Benutzernamen gibt es schon – bitte einen anderen wählen.', status: 409 }
+  }
+  const { data: id, error: e2 } = await admin.rpc('kompass_create_member_user', { p_email: email, p_password: password, p_name: name, p_username: username })
+  if (id) {
+    console.log('mitglied angelegt (sql), auth sagte:', code || msg)
+    return { id: id as string, created: true }
+  }
+  console.error('mitglied anlegen fehlgeschlagen', code, msg, e2?.message)
+  return { error: 'Das Konto konnte nicht angelegt werden. Bitte später noch einmal versuchen.', status: 500 }
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -95,24 +152,40 @@ Deno.serve(async (req) => {
       const inv = await loadInvite(String(b.token ?? ''))
       if (!inv) return fail('Diese Einladung gibt es nicht.', 404)
       if (!inv.valid) return fail('Diese Einladung ist abgelaufen oder schon aufgebraucht.', 410)
-      const input = checkInput(b)
-      if ('error' in input) return fail(input.error!)
-      const user = await findOrCreateUser(input.email!, input.password!, input.name!)
-      if ('error' in user) return fail(user.error)
+      const name = String(b.name ?? '').trim().slice(0, 80)
+      const username = normalizeUsername(String(b.username ?? ''))
+      const password = String(b.password ?? '')
+      if (!name) return fail('Bitte einen Namen eingeben.')
+      if (!USERNAME_RE.test(username)) return fail('Der Benutzername braucht mindestens 3 Zeichen: Buchstaben, Zahlen, Punkt, Minus oder Unterstrich.')
+      if (password.length < 8 || password.length > 200) return fail('Das Passwort braucht mindestens 8 Zeichen.')
+      const { data: taken } = await admin.from('kompass_members').select('user_id').eq('username', username).maybeSingle()
+      if (taken) return fail('Diesen Benutzernamen gibt es schon – bitte einen anderen wählen.', 409)
+      const user = await createMemberUser(username, password, name)
+      if ('error' in user) return fail(user.error, user.status)
+      const undo = async () => {
+        if (user.created) await admin.auth.admin.deleteUser(user.id)
+      }
       const { data: existing } = await admin.from('kompass_members').select('user_id').eq('user_id', user.id).maybeSingle()
-      if (existing) return fail('Du bist schon dabei – melde dich einfach mit E-Mail und Passwort an.', 409)
+      if (existing) return fail('Du bist schon dabei – melde dich einfach mit Benutzername und Passwort an.', 409)
       // Platz in der Einladung belegen (atomar, damit max_uses nicht überschritten wird)
       const { data: slot } = await admin.rpc('kompass_take_invite', { invite_id: inv.id })
-      if (!slot) return fail('Diese Einladung ist gerade aufgebraucht worden.', 410)
+      if (!slot) {
+        await undo()
+        return fail('Diese Einladung ist gerade aufgebraucht worden.', 410)
+      }
       const { error } = await admin.from('kompass_members').insert({
         user_id: user.id,
-        display_name: input.name,
-        email: input.email,
+        display_name: name,
+        email: '',
+        username,
         role_id: inv.role_id,
         person_id: inv.person_id,
       })
-      if (error) return fail('Konnte dich nicht eintragen. Bitte später noch einmal versuchen.', 500)
-      return json({ ok: true })
+      if (error) {
+        await undo()
+        return fail('Konnte dich nicht eintragen. Bitte später noch einmal versuchen.', 500)
+      }
+      return json({ ok: true, username })
     }
 
     // ------------------------------------------------ Einmalige Einrichtung des Admins
@@ -153,6 +226,23 @@ Deno.serve(async (req) => {
       if (u?.user?.app_metadata?.created_by !== 'kompass') return fail('Dieses Konto gehört auch zu einer anderen App – das Passwort kann nur die Person selbst ändern.', 409)
       const { error } = await admin.auth.admin.updateUserById(userId, { password })
       if (error) return fail('Passwort konnte nicht gesetzt werden.', 500)
+      return json({ ok: true })
+    }
+
+    // ------------------------------------------------ Admin: Mitglied entfernen
+    case 'remove-member': {
+      const adminId = await requireAdmin(req)
+      if (!adminId) return fail('Nur für den Admin.', 403)
+      const userId = String(b.userId ?? '')
+      const { data: m } = await admin.from('kompass_members').select('user_id, is_admin').eq('user_id', userId).maybeSingle()
+      if (!m || m.is_admin) return fail('Mitglied nicht gefunden.', 404)
+      await admin.from('kompass_responses').delete().eq('user_id', userId)
+      const { error } = await admin.from('kompass_members').delete().eq('user_id', userId)
+      if (error) return fail('Konnte das Mitglied nicht entfernen.', 500)
+      // Reine Kompass-Konten ganz löschen (Benutzername wird wieder frei); Konten anderer Apps bleiben
+      const { data: u } = await admin.auth.admin.getUserById(userId)
+      const mail = u?.user?.email ?? ''
+      if (u?.user?.app_metadata?.created_by === 'kompass' && mail.endsWith(`@${MEMBER_DOMAIN}`)) await admin.auth.admin.deleteUser(userId)
       return json({ ok: true })
     }
   }

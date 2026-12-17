@@ -7,8 +7,27 @@ import { createClient } from '@supabase/supabase-js'
 export const SUPABASE_URL = 'https://voqmnmuqvysfxqoorbfl.supabase.co'
 export const SUPABASE_KEY = 'sb_publishable_faT4239JtvmX7VpHEwuU3Q_sLxC08W2'
 
+// ------------------------------------------------ „Angemeldet bleiben“
+// An: Die Sitzung bleibt gespeichert, bis man sich abmeldet (Supabase verlängert sie selbst).
+// Aus: Ein Sitzungs-Cookie merkt sich, dass der Browser seit der Anmeldung offen ist. Ist es beim
+// nächsten Start weg (Browser geschlossen), wird die gespeicherte Sitzung verworfen – in allen Tabs gleich.
+const AUTH_KEY = 'kompass-auth'
+const REMEMBER_KEY = 'kompass-remember'
+const ALIVE_COOKIE = 'kompass_alive'
+
+export const rememberMe = () => localStorage.getItem(REMEMBER_KEY) !== '0'
+export const setRememberMe = (on: boolean) => localStorage.setItem(REMEMBER_KEY, on ? '1' : '0')
+
+const browserStillOpen = () => document.cookie.split(';').some((c) => c.trim().startsWith(`${ALIVE_COOKIE}=`))
+if (!rememberMe() && !browserStillOpen()) {
+  for (const k of Object.keys(localStorage)) if (k.startsWith(AUTH_KEY)) localStorage.removeItem(k)
+  localStorage.removeItem('kompass-me')
+  localStorage.removeItem('kompass-member-cache')
+}
+document.cookie = `${ALIVE_COOKIE}=1; path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`
+
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, storageKey: 'kompass-auth', detectSessionInUrl: false },
+  auth: { persistSession: true, autoRefreshToken: true, storageKey: AUTH_KEY, detectSessionInUrl: false },
 })
 
 /** Edge Function „kompass-auth“ aufrufen; wirft einen Fehler mit verständlicher Meldung. */

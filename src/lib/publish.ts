@@ -16,6 +16,7 @@ export interface MemberRow {
   user_id: string
   display_name: string
   email: string
+  username: string | null
   is_admin: boolean
   role_id: string | null
   extra_permissions: string[]

@@ -2,10 +2,11 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
-import { Button, Field, TextInput } from '../components/ui'
+import { Button, Checkbox, Field, TextInput } from '../components/ui'
 import { useApplyTheme } from '../components/Layout'
-import { callAuthFunction } from '../lib/supabase'
+import { callAuthFunction, rememberMe } from '../lib/supabase'
 import { refreshMe, signIn, signOut, useAuth } from '../lib/auth'
+import { cleanUsernameInput, loginNameFromEmail, normalizeUsername, usernameProblem } from '../lib/username'
 
 function Frame({ title, subtitle, children, footer }: { title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   useApplyTheme()
@@ -52,10 +53,22 @@ export function Splash() {
   )
 }
 
+function RememberMe({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div>
+      <Checkbox checked={value} onChange={onChange} label="Angemeldet bleiben" />
+      <p className="mt-0.5 pl-6 text-xs text-slate-500">
+        {value ? 'Auf fremden oder geteilten Geräten ausschalten.' : 'Du wirst abgemeldet, sobald der Browser geschlossen wird.'}
+      </p>
+    </div>
+  )
+}
+
 // ------------------------------------------------------------------ Anmelden
 
 export function Login() {
-  const [email, setEmail] = useState('')
+  const [login, setLogin] = useState('')
+  const [remember, setRemember] = useState(rememberMe)
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -73,7 +86,7 @@ export function Login() {
     setBusy(true)
     setError('')
     try {
-      await signIn(email, password)
+      await signIn(login, password, remember)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Anmeldung fehlgeschlagen')
       setBusy(false)
@@ -83,7 +96,7 @@ export function Login() {
   return (
     <Frame
       title="Anmelden"
-      subtitle="Mit der E-Mail und dem Passwort aus deiner Einladung."
+      subtitle="Mit deinem Benutzernamen und Passwort."
       footer={
         <>
           {setupOpen && (
@@ -98,12 +111,21 @@ export function Login() {
       }
     >
       <form onSubmit={submit} className="space-y-3">
-        <Field label="E-Mail">
-          <TextInput type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field label="Benutzername">
+          <TextInput
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            value={login}
+            onChange={(e) => setLogin(e.target.value)}
+          />
         </Field>
         <Field label="Passwort">
           <TextInput type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
+        <RememberMe value={remember} onChange={setRemember} />
         <ErrorText>{error}</ErrorText>
         <Button type="submit" variant="primary" className="w-full" disabled={busy}>
           {busy ? 'Melde an …' : 'Anmelden'}
@@ -227,7 +249,12 @@ export function Einladung() {
   const auth = useAuth()
   const [check, setCheck] = useState<{ ok: boolean; label?: string; role?: string | null; error?: string } | null>(null)
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  // Benutzername wird aus dem Namen vorgeschlagen, bis man ihn selbst ändert
+  const [typedUsername, setTypedUsername] = useState<string | null>(null)
+  const username = typedUsername ?? normalizeUsername(name)
+  const finalUsername = normalizeUsername(username)
+  const usernameIssue = username ? usernameProblem(finalUsername) : null
+  const [remember, setRemember] = useState(true)
   const { pw, ok, fields } = usePasswordPair()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -240,12 +267,12 @@ export function Einladung() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!ok) return
+    if (!ok || usernameIssue) return
     setBusy(true)
     setError('')
     try {
-      await callAuthFunction({ action: 'redeem', token, name, email, password: pw })
-      await signIn(email, pw)
+      await callAuthFunction({ action: 'redeem', token, name, username: finalUsername, password: pw })
+      await signIn(finalUsername, pw, remember)
       await refreshMe()
       nav('/', { replace: true })
     } catch (err) {
@@ -267,7 +294,7 @@ export function Einladung() {
 
   if (auth.status === 'ready' && !busy)
     return (
-      <Frame title="Du bist schon angemeldet" subtitle={`Angemeldet als ${auth.me?.displayName || auth.session?.user.email || 'jemand'}.`}>
+      <Frame title="Du bist schon angemeldet" subtitle={`Angemeldet als ${auth.me?.displayName || loginNameFromEmail(auth.session?.user.email ?? '') || 'jemand'}.`}>
         <div className="flex flex-col gap-2">
           <Button variant="primary" onClick={() => nav('/', { replace: true })}>
             Weiter zu Kompass
@@ -307,12 +334,25 @@ export function Einladung() {
         <Field label="Dein Name" hint="So sehen dich die anderen.">
           <TextInput required maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <Field label="E-Mail" hint="Nur zum Anmelden – es werden keine Mails verschickt.">
-          <TextInput type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field label="Benutzername" hint="Damit meldest du dich an – ohne E-Mail. Gut merken!">
+          <TextInput
+            required
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={30}
+            value={username}
+            onChange={(e) => setTypedUsername(cleanUsernameInput(e.target.value))}
+            placeholder="z. B. anna.mueller"
+            className="font-mono"
+          />
         </Field>
+        {usernameIssue && <p className="text-xs text-rose-600">{usernameIssue}</p>}
         {fields}
+        <RememberMe value={remember} onChange={setRemember} />
         <ErrorText>{error}</ErrorText>
-        <Button type="submit" variant="primary" className="w-full" disabled={busy || !ok}>
+        <Button type="submit" variant="primary" className="w-full" disabled={busy || !ok || !!usernameIssue || !finalUsername}>
           {busy ? 'Lege an …' : 'Zugang anlegen'}
         </Button>
       </form>
@@ -330,7 +370,7 @@ export function NoAccess() {
       subtitle={
         offline
           ? 'Kompass konnte dein Konto gerade nicht prüfen. Bitte prüfe die Internetverbindung.'
-          : `Das Konto ${session?.user.email ?? ''} ist für Kompass nicht freigeschaltet – oder der Zugang wurde pausiert.`
+          : `Das Konto ${loginNameFromEmail(session?.user.email ?? '')} ist für Kompass nicht freigeschaltet – oder der Zugang wurde pausiert.`
       }
     >
       <div className="flex flex-col gap-2">

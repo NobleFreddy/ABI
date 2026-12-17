@@ -125,7 +125,7 @@ function MembersTab({ onInvite }: { onInvite: () => void }) {
                   className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 disabled:cursor-default disabled:hover:bg-transparent dark:hover:bg-slate-800/50"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                    {(m.display_name || m.email || '?')
+                    {(m.display_name || m.username || m.email || '?')
                       .split(/\s+/)
                       .slice(0, 2)
                       .map((w) => w[0])
@@ -140,7 +140,7 @@ function MembersTab({ onInvite }: { onInvite: () => void }) {
                       {m.extra_permissions.length > 0 && <Badge tone="blue">+{m.extra_permissions.length} Recht{m.extra_permissions.length === 1 ? '' : 'e'}</Badge>}
                     </span>
                     <span className="block truncate text-xs text-slate-500">
-                      {m.email}
+                      {m.username ?? m.email}
                       {person ? ` · ${person.name}` : ''}
                       {!m.is_admin && ` · zuletzt ${ago(m.last_seen_at)}`}
                     </span>
@@ -155,7 +155,7 @@ function MembersTab({ onInvite }: { onInvite: () => void }) {
         {others.length === 0 && (
           <div className="border-t border-slate-100 dark:border-slate-800">
             <EmptyState icon="users" title="Noch niemand dabei">
-              Erstelle einen Einladungslink und schick ihn per Messenger – wer ihn öffnet, legt sich mit E-Mail und Passwort einen Zugang an.
+              Erstelle einen Einladungslink und schick ihn per Messenger – wer ihn öffnet, legt sich mit Benutzername und Passwort einen Zugang an – ohne E-Mail.
               <div className="mt-3">
                 <Button variant="primary" icon="link" onClick={onInvite}>
                   Einladungslink erstellen
@@ -198,10 +198,13 @@ function MemberDialog({ member, onClose }: { member: MemberRow; onClose: () => v
   }
   const remove = async () => {
     setBusy(true)
-    const { error } = await supabase.from('kompass_members').delete().eq('user_id', member.user_id)
-    await supabase.from('kompass_responses').delete().eq('user_id', member.user_id)
+    try {
+      await callAuthFunction({ action: 'remove-member', userId: member.user_id })
+    } catch (e) {
+      setBusy(false)
+      return toast(e instanceof Error ? e.message : 'Konnte nicht entfernen')
+    }
     setBusy(false)
-    if (error) return toast('Konnte nicht entfernen')
     await refreshAdmin()
     void publishNow()
     toast('Zugang entfernt')
@@ -224,7 +227,7 @@ function MemberDialog({ member, onClose }: { member: MemberRow; onClose: () => v
     <Modal
       open
       onClose={onClose}
-      title={member.display_name || member.email}
+      title={member.display_name || member.username || member.email}
       footer={
         <>
           {confirmRemove ? (
@@ -246,7 +249,15 @@ function MemberDialog({ member, onClose }: { member: MemberRow; onClose: () => v
       }
     >
       <div className="space-y-4">
-        <p className="text-xs text-slate-500">{member.email}</p>
+        <p className="text-xs text-slate-500">
+          {member.username ? (
+            <>
+              Benutzername: <span className="font-mono text-slate-700 dark:text-slate-300">{member.username}</span>
+            </>
+          ) : (
+            member.email
+          )}
+        </p>
         <Field label="Name">
           <TextInput value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
         </Field>

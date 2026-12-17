@@ -662,6 +662,7 @@ function MMaterial() {
 
 function MKonto() {
   const v = useMember()
+  const username = useAuth((s) => s.me?.username ?? '')
   const toast = useToast((s) => s.show)
   const [name, setName] = useState(v.name)
   const [pw, setPw] = useState('')
@@ -692,7 +693,10 @@ function MKonto() {
   }
   return (
     <div className="space-y-5">
-      <PageHeader title="Dein Konto" subtitle={v.role ? `Rolle: ${v.role}` : undefined} />
+      <PageHeader
+        title="Dein Konto"
+        subtitle={[!v.preview && username ? `Benutzername: ${username}` : '', v.role ? `Rolle: ${v.role}` : ''].filter(Boolean).join(' · ') || undefined}
+      />
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Name" icon="user">
           <div className="flex gap-2">

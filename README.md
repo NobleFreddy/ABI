@@ -45,7 +45,11 @@ Einstellung unter **Settings → Pages → Source: „Deploy from a branch“** 
 **Mitglieder einladen:** unter **Mitglieder & Freigaben → Einladungslinks**
 - Ein Link legt die **Rolle** fest, wie lange er gilt und wie oft er genutzt werden kann (eine Person oder eine ganze Gruppe).
 - Optional verknüpft er das neue Konto direkt mit einer **Person aus der Stufenliste** – dann sieht sie ihre eigenen Aufgaben, Proben und ihre Anwesenheit.
-- Wer den Link öffnet, legt sich mit Name, E-Mail und Passwort einen Zugang an. Es werden keine Mails verschickt.
+- Wer den Link öffnet, legt sich mit Name, **Benutzername** und Passwort einen Zugang an – ganz ohne E-Mail. Der Benutzername wird aus dem Namen vorgeschlagen (z. B. „anna.mueller“).
+
+**Anmelden:** Mitglieder mit Benutzername und Passwort, du als Admin im selben Feld mit deiner E-Mail.
+- **„Angemeldet bleiben“** (Standard): Man bleibt angemeldet, bis man sich abmeldet.
+- Ausgeschaltet – gut auf fremden oder geteilten Geräten: Beim Schließen des Browsers ist man abgemeldet.
 
 **Rollen:** Vorlagen sind *Mitwirkende*, *Orga-Team*, *Technik* und *Nur Programm*. Du kannst sie ändern, neue anlegen und einzelnen Mitgliedern zusätzliche Rechte geben.
 
@@ -61,7 +65,7 @@ Einstellung unter **Settings → Pages → Source: „Deploy from a branch“** 
 - Mit **„Als Mitglied ansehen“** prüfst du jede Rolle vorher.
 - Mitglieder sehen nur kleine Auszüge („Freigaben“), nie die ganzen Daten: keine Notizen, keine Kasse, keine Kontaktdaten oder Zusatzfelder aus der Stufenliste, keine Anwesenheit anderer.
 - **Passwort vergessen?** Im Mitglied ein neues setzen und direkt weitergeben; ändern kann es jede Person unter „Konto“ selbst.
-- **Zugang pausieren oder entfernen** geht jederzeit im Mitglied.
+- **Zugang pausieren oder entfernen** geht jederzeit im Mitglied. Beim Entfernen wird das Konto gelöscht und der Benutzername wieder frei.
 
 ## Lokal starten
 

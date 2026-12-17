@@ -1,13 +1,16 @@
 /** Anmeldung und eigenes Profil (Rolle, Rechte). */
 import { create } from 'zustand'
 import type { Session } from '@supabase/supabase-js'
-import { supabase } from './supabase'
+import { setRememberMe, supabase } from './supabase'
+import { loginEmail } from './username'
 import type { PermissionId } from './permissions'
 
 export interface Me {
   userId: string
   displayName: string
   email: string
+  /** Benutzername (Mitglieder); leer beim Admin, der sich mit E-Mail anmeldet */
+  username: string
   isAdmin: boolean
   active: boolean
   personId: string | null
@@ -34,6 +37,7 @@ function toMe(raw: Record<string, unknown>): Me {
     userId: String(raw.user_id),
     displayName: String(raw.display_name ?? ''),
     email: String(raw.email ?? ''),
+    username: String(raw.username ?? ''),
     isAdmin: !!raw.is_admin,
     active: raw.active !== false,
     personId: (raw.person_id as string | null) ?? null,
@@ -111,9 +115,12 @@ export async function refreshMe() {
   if (s) await loadMe(s)
 }
 
-export async function signIn(email: string, password: string) {
-  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
-  if (error || !data.session) throw new Error(error && /invalid/i.test(error.message) ? 'E-Mail oder Passwort stimmt nicht.' : 'Anmeldung gerade nicht möglich. Bitte später noch einmal versuchen.')
+/** Anmelden mit Benutzername (Mitglieder) oder E-Mail (Admin). */
+export async function signIn(identifier: string, password: string, remember = true) {
+  setRememberMe(remember)
+  const { data, error } = await supabase.auth.signInWithPassword({ email: loginEmail(identifier), password })
+  if (error || !data.session)
+    throw new Error(error && /invalid/i.test(error.message) ? 'Benutzername oder Passwort stimmt nicht.' : 'Anmeldung gerade nicht möglich. Bitte später noch einmal versuchen.')
   await loadMe(data.session)
 }
 
