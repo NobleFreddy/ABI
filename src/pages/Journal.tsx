@@ -78,7 +78,7 @@ export function Journal() {
             <div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
               <CheckIn date={date} />
             </div>
-            <p className="mt-3 text-[11px] text-slate-500">Wird automatisch gespeichert – nur in diesem Browser und in deinen eigenen Backups.</p>
+            <p className="mt-3 text-[11px] text-slate-500">Wird automatisch gespeichert – auf deinen Geräten und in deiner privaten Cloud, sichtbar nur für dich.</p>
           </Card>
         </div>
 

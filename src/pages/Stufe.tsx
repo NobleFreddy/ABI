@@ -458,7 +458,7 @@ function PersonDialog({ id, onClose }: { id: string; onClose: () => void }) {
         <MiniStat label="Offene Aufgaben" value={String(myTasks.length)} sub={myTasks[0] ? `${myTasks[0].title}${myTasks[0].due ? ` · ${formatShort(myTasks[0].due)}` : ''}` : '–'} />
         <MiniStat label="Tickets verkauft" value={String(sold)} />
       </div>
-      <p className="mt-3 text-xs text-slate-500">Alle Angaben bleiben nur auf diesem Gerät gespeichert.</p>
+      <p className="mt-3 text-xs text-slate-500">Die Stufenliste sehen nur du und deine Geräte. Mitglieder bekommen höchstens Namen in Programm und Aufgaben zu sehen.</p>
     </Modal>
   )
 }

@@ -3,3 +3,8 @@ dist
 *.log
 .DS_Store
 .claude/settings.local.json
+
+# Einmaliger Einrichtungscode für das Kompass-Admin-Konto (nie hochladen)
+KOMPASS-EINRICHTUNG.txt
+.env*
+*.tsbuildinfo

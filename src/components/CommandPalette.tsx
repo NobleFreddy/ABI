@@ -48,6 +48,7 @@ export const PAGES: { to: string; label: string; icon: IconName; keys: string }[
   { to: '/journal', label: 'Journal', icon: 'book', keys: 'journal tagebuch tagesfrage' },
   { to: '/notizen', label: 'Notizen & Ideen', icon: 'inbox', keys: 'notizen ideen inbox notiz' },
   { to: '/einstellungen', label: 'Einstellungen & Backup', icon: 'settings', keys: 'einstellungen backup export import' },
+  { to: '/mitglieder', label: 'Mitglieder & Freigaben', icon: 'users', keys: 'mitglieder einladung link rollen rechte freigabe konto' },
 ]
 
 interface Result {

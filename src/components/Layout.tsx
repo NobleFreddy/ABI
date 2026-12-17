@@ -11,6 +11,8 @@ import { useBackup, daysSinceBackup, downloadBackup, reconnectBackupFile } from 
 import { daysBetween, formatClock, todayISO } from '../lib/dates'
 import { TimerController, useTimerDisplay } from './TimerController'
 import { SUBJECT_BY_ID } from '../content/subjects'
+import { AccountMini, CloudConflictDialog, LogoutDialog } from './Konto'
+import { useCloud } from '../lib/cloud'
 
 interface NavItem {
   to: string
@@ -105,7 +107,7 @@ function loadOpen(): Record<string, boolean> {
   }
 }
 
-function useApplyTheme() {
+export function useApplyTheme() {
   const theme = useStore((s) => s.settings.theme)
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
@@ -260,7 +262,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         })}
       </div>
       <div className="mt-auto space-y-2">
+        <NavRow it={{ to: '/mitglieder', label: 'Mitglieder & Freigaben', icon: 'users' }} onNavigate={onNavigate} />
         <NavRow it={{ to: '/einstellungen', label: 'Einstellungen & Backup', icon: 'settings' }} onNavigate={onNavigate} />
+        <AccountMini />
         <BackupMini />
       </div>
     </nav>
@@ -292,6 +296,7 @@ function BackupBanner() {
   const last = useStore((s) => s.meta.lastBackupAt)
   const created = useStore((s) => s.meta.createdAt)
   const [hidden, setHidden] = useState(false)
+  const cloudReady = useCloud((s) => s.ready)
   const days = daysSinceBackup(last)
   const ageDays = Math.floor((Date.now() - new Date(created).getTime()) / 86400000)
 
@@ -306,7 +311,7 @@ function BackupBanner() {
       </Banner>
     )
   }
-  if (status === 'active') return null
+  if (status === 'active' || cloudReady) return null
   if ((days == null && ageDays >= 2) || (days != null && days > 7)) {
     return (
       <Banner onClose={() => setHidden(true)}>
@@ -349,6 +354,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <TimerController />
       <CommandPalette />
       <Toaster />
+      <CloudConflictDialog />
+      <LogoutDialog />
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-slate-200/70 bg-[#fbfbfc] lg:block dark:border-slate-800/80 dark:bg-[#0e1118]">
         <Sidebar />
       </aside>

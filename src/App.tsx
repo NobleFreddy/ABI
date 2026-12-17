@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { Heute } from './pages/Heute'
@@ -28,10 +29,55 @@ import { Fehlzeiten } from './pages/schule/Fehlzeiten'
 import { Gewohnheiten } from './pages/Gewohnheiten'
 import { Journal } from './pages/Journal'
 import { Notizen } from './pages/Notizen'
+import { Mitglieder } from './pages/Mitglieder'
+import { Einladung, Login, NoAccess, Setup, Splash } from './pages/Zugang'
+import { MemberApp } from './member/MemberApp'
+import { MemberPreview } from './member/Preview'
+import { useAuth } from './lib/auth'
+import { startCloud, stopCloud } from './lib/cloud'
+import { startAdmin, stopAdmin } from './lib/publish'
 
 export function App() {
   return (
     <HashRouter>
+      <Routes>
+        <Route path="/einladung/:token" element={<Einladung />} />
+        <Route path="/setup" element={<Setup />} />
+        <Route path="*" element={<Gate />} />
+      </Routes>
+    </HashRouter>
+  )
+}
+
+/** Wer darf was: abgemeldet → Anmelden, Admin → alles, Mitglied → nur Freigaben. */
+function Gate() {
+  const status = useAuth((s) => s.status)
+  const me = useAuth((s) => s.me)
+  if (status === 'loading') return <Splash />
+  if (status === 'signedOut') return <Login />
+  if (status === 'noAccess' || !me) return <NoAccess />
+  return me.isAdmin ? <AdminApp userId={me.userId} /> : <MemberApp />
+}
+
+function AdminApp({ userId }: { userId: string }) {
+  useEffect(() => {
+    startCloud(userId)
+    startAdmin()
+    return () => {
+      stopAdmin()
+      stopCloud()
+    }
+  }, [userId])
+  return (
+    <Routes>
+      <Route path="/vorschau/*" element={<MemberPreview />} />
+      <Route path="*" element={<AdminRoutes />} />
+    </Routes>
+  )
+}
+
+function AdminRoutes() {
+  return (
       <Layout>
         <Routes>
           <Route path="/" element={<Heute />} />
@@ -67,9 +113,9 @@ export function App() {
           <Route path="/journal" element={<Journal />} />
           <Route path="/notizen" element={<Notizen />} />
           <Route path="/einstellungen" element={<Einstellungen />} />
+          <Route path="/mitglieder" element={<Mitglieder />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
-    </HashRouter>
   )
 }

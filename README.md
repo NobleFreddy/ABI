@@ -8,7 +8,7 @@ Deine persönliche Web-App, um Plan und Leben zu organisieren. Ein zentraler Tag
 - **Schule:** Stundenplan (auch A/B-Wochen), Hausaufgaben, Klausurplan, Fehlzeiten mit Entschuldigungs-Fristen
 - **Ich:** Gewohnheiten mit Serien, Stimmung und Schlaf in 10 Sekunden, Journal mit Tagesfrage, Notizen mit Verlinkungen und eine Ideen-Inbox
 
-> **Alles bleibt auf deinem Gerät.** Es gibt keinen Login und keinen Server. Auch die Daten deiner Mitschüler in der Stufenliste verlassen deinen Browser nicht – sie landen nur in deinen eigenen Backup-Dateien.
+> **Du bist Admin, andere sehen nur, was du freigibst.** Mit deinem Konto siehst und bearbeitest du alles, deine Daten werden zwischen deinen Geräten abgeglichen. Mitglieder (z. B. Band, Chor, Orga-Team) melden sich über einen Einladungslink an und sehen nur Programm, Proben, ihre eigenen Aufgaben usw. – je nach Rolle. Abi, Schule, Stufenliste und „Ich“ bleiben immer privat.
 
 **Deine Abiturfächer:**
 1. Geographie (LK, schriftlich)
@@ -31,7 +31,37 @@ Einstellung unter **Settings → Pages → Source: „Deploy from a branch“** 
 
 > Den Ordner `docs/` nicht von Hand bearbeiten – er wird bei jedem Hochladen neu gebaut. Vor eigenem Hochladen deshalb erst `git pull`.
 
-> Die Daten liegen immer im Browser des jeweiligen Geräts. Online-Version, lokale Version und Handy haben also **getrennte** Daten. Zum Übertragen: unter „Einstellungen & Backup“ ein Backup herunterladen und auf dem anderen Gerät wiederherstellen.
+> Nach dem Anmelden sind deine Daten auf jedem Gerät dieselben (PC, Handy, lokale Version) – sie werden über deine private Cloud abgeglichen. Offline funktioniert alles weiter, Änderungen werden nachgeholt.
+
+## Anmelden, Mitglieder und Freigaben
+
+**Einmalig einrichten (Admin):**
+1. Kompass öffnen und unter der Anmeldung auf **„Admin-Konto einrichten“** klicken (oder `#/setup` an die Adresse hängen).
+2. Den Code aus der Datei **`KOMPASS-EINRICHTUNG.txt`** im Projektordner eingeben (die Datei wird nie hochgeladen), dazu Name, E-Mail und Passwort.
+3. Fertig – der Code ist danach ungültig. Beim ersten Anmelden werden die Daten aus diesem Browser in die Cloud übernommen. Hat ein anderes Gerät andere Daten, fragt Kompass, welcher Stand gelten soll (vorher am besten eine Sicherung herunterladen).
+
+> Hast du im selben Supabase-Projekt schon ein Konto (z. B. für Planspiel Börse), gilt für diese E-Mail das Passwort dieses Kontos.
+
+**Mitglieder einladen:** unter **Mitglieder & Freigaben → Einladungslinks**
+- Ein Link legt die **Rolle** fest, wie lange er gilt und wie oft er genutzt werden kann (eine Person oder eine ganze Gruppe).
+- Optional verknüpft er das neue Konto direkt mit einer **Person aus der Stufenliste** – dann sieht sie ihre eigenen Aufgaben, Proben und ihre Anwesenheit.
+- Wer den Link öffnet, legt sich mit Name, E-Mail und Passwort einen Zugang an. Es werden keine Mails verschickt.
+
+**Rollen:** Vorlagen sind *Mitwirkende*, *Orga-Team*, *Technik* und *Nur Programm*. Du kannst sie ändern, neue anlegen und einzelnen Mitgliedern zusätzliche Rechte geben.
+
+| Freigabe | Mitglied sieht |
+|---|---|
+| Programm & Ablauf | Nummern mit Uhrzeiten, Mitwirkenden (Namen) und Technikbedarf |
+| Probenplan | Probentermine, kann zu- oder absagen (mit Notiz), eigene Anwesenheit |
+| Eigene Aufgaben | die eigenen Konzert-Aufgaben, kann sie abhaken |
+| Alle Konzert-Aufgaben | das Aufgaben-Board zum Lesen (wer macht was bis wann) |
+| Materialliste | was fehlt, was organisiert ist, wer sich kümmert |
+
+- Zusagen siehst du direkt in der jeweiligen Probe, abgehakte Aufgaben landen automatisch in deiner Aufgabenliste.
+- Mit **„Als Mitglied ansehen“** prüfst du jede Rolle vorher.
+- Mitglieder sehen nur kleine Auszüge („Freigaben“), nie die ganzen Daten: keine Notizen, keine Kasse, keine Kontaktdaten oder Zusatzfelder aus der Stufenliste, keine Anwesenheit anderer.
+- **Passwort vergessen?** Im Mitglied ein neues setzen und direkt weitergeben; ändern kann es jede Person unter „Konto“ selbst.
+- **Zugang pausieren oder entfernen** geht jederzeit im Mitglied.
 
 ## Lokal starten
 
@@ -58,9 +88,11 @@ npm start
 
 **Nein.**
 - Jede Änderung wird sofort im Browser gespeichert und ist auch nach dem Schließen von Tab, Browser oder PC wieder da.
+- Zusätzlich wird sie kurz danach in deine private Cloud hochgeladen (Supabase, Server in Frankfurt). Lesen kann sie nur dein Admin-Konto. Unten in der Seitenleiste steht, ob alles gesichert ist.
+- Beim **Abmelden** auf einem fremden Gerät „Vom Gerät entfernen“ wählen – die Cloud behält alles.
 - Die App bittet den Browser außerdem um dauerhaften Speicher, damit er die Daten nicht von selbst aufräumt.
 
-Verloren gehen könnten die Daten nur, wenn du die **Browserdaten löschst** (Cookies/Websitedaten für localhost) oder einen anderen Browser nutzt. Dafür gibt es unter **Einstellungen & Backup** zwei Absicherungen:
+Eine eigene Sicherungsdatei ist trotzdem sinnvoll, etwa vor großen Änderungen. Dafür gibt es unter **Einstellungen & Backup** zwei Wege:
 
 1. **Automatisches Backup in eine Datei** (Chrome/Edge):
    - Wähle einmal eine Datei, am besten in OneDrive oder Dokumente.
@@ -68,7 +100,6 @@ Verloren gehen könnten die Daten nur, wenn du die **Browserdaten löschst** (Co
    - Nach einem Neustart fragt der Browser eventuell einmal nach Erlaubnis („Backup wieder verbinden“).
 2. **Backup herunterladen / wiederherstellen:** Die Datei enthält alle Daten aus allen Bereichen und lässt sich jederzeit wieder einspielen, auch auf einem anderen PC. Backups aus dem alten Abi-Cockpit lassen sich weiterhin einspielen.
 
-Wenn länger als 7 Tage kein Backup gemacht wurde, erinnert dich die App daran.
 
 ---
 
@@ -215,5 +246,9 @@ npm run build
 - **Schnellerfassung:** `src/lib/quick.ts` (mit Tests)
 - **Lerninhalte:** `src/content/*.cards.ts` (Themenbäume in `src/content/<fach>.ts`)
 - **Datenspeicherung und Backup:** je Bereich ein eigener Speicher im Browser; `src/lib/backup.ts` sichert alle zusammen in eine Datei
-
-Hier ließe sich später auch eine Synchronisation ergänzen, z. B. für das Handy.
+- **Supabase:** Projekt in Frankfurt, gemeinsam mit einer anderen App genutzt – alle Kompass-Tabellen heißen `kompass_*` und sind per Row Level Security abgeschottet (`supabase/migrations/`). Der Client-Schlüssel in `src/lib/supabase.ts` ist öffentlich gedacht; was erlaubt ist, entscheiden die Regeln in der Datenbank.
+  - `kompass_documents`: ein JSON-Dokument je Bereich, nur für den Admin (`src/lib/cloud.ts`, Abgleich-Logik in `src/lib/syncplan.ts` mit Tests)
+  - `kompass_shared` / `kompass_shared_personal`: die Freigaben für Mitglieder (`src/lib/share.ts` baut sie, mit Tests; `src/lib/publish.ts` lädt sie hoch)
+  - `kompass_responses`: Zu-/Absagen und erledigte Aufgaben der Mitglieder
+  - Edge Function `supabase/functions/kompass-auth`: Einladung einlösen, einmalige Einrichtung, Passwort setzen
+  - Mitglieder-Ansicht: `src/member/`, Verwaltung: `src/pages/Mitglieder.tsx`

@@ -10,6 +10,8 @@ import {
   reconnectBackupFile,
   useBackup,
 } from '../lib/backup'
+import { useCloud } from '../lib/cloud'
+import { cloudText } from '../components/Konto'
 import { formatDate } from '../lib/dates'
 import { SUBJECTS } from '../content/subjects'
 import { useStore } from '../store/store'
@@ -42,6 +44,7 @@ export function Einstellungen() {
 function BackupCard() {
   const { status, fileName, lastWrite, error, persisted } = useBackup()
   const lastBackupAt = useStore((s) => s.meta.lastBackupAt)
+  const cloud = useCloud()
   const inputRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [pending, setPending] = useState<File | null>(null)
@@ -49,14 +52,13 @@ function BackupCard() {
   return (
     <Card title="Datensicherung" icon="shield">
       <Callout tone="green" icon="check">
-        <strong>Deine Daten sind sicher gespeichert.</strong> Jede Änderung in allen Bereichen wird sofort im Browser gespeichert – auch wenn du
-        die Seite oder den Browser schließt, ist beim nächsten Öffnen alles wieder da.
+        <strong>Deine Daten sind doppelt gesichert.</strong> Jede Änderung wird sofort im Browser gespeichert und kurz danach in deine
+        private Cloud hochgeladen – lesen kann sie nur dein Admin-Konto. Auf jedem Gerät, auf dem du dich anmeldest, ist alles da, auch offline.
         {persisted && ' Der Browser hat dauerhaften Speicher zugesagt.'}
       </Callout>
       <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-        Verloren gehen könnten die Daten nur, wenn du die Browserdaten (Cookies/Websitedaten) löschst oder die App unter
-        einer anderen Adresse öffnest. Starte sie deshalb immer über <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">ABI-starten.bat</code>{' '}
-        (Adresse <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">localhost:5180</code>) – und mach zusätzlich ein Backup:
+        Cloud: {cloudText(cloud.status, cloud.pending, cloud.lastSyncAt)}. Eine zusätzliche Sicherungsdatei schadet trotzdem nicht – etwa vor großen
+        Änderungen:
       </p>
 
       <div className="mt-5 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
@@ -261,7 +263,7 @@ function DangerCard() {
   return (
     <Card title="Alle Daten zurücksetzen" icon="alert">
       <p className="text-sm text-slate-500">
-        Löscht alles in diesem Browser: Noten, Lernstände, Aufgaben, Termine, Stundenplan, Gewohnheiten, Journal, Notizen, Stufenliste, Abikonzert und Einstellungen. Lade vorher ein Backup herunter. Zum
+        Löscht alles – hier, in deiner Cloud und damit auf all deinen Geräten; auch die Freigaben für Mitglieder werden leer: Noten, Lernstände, Aufgaben, Termine, Stundenplan, Gewohnheiten, Journal, Notizen, Stufenliste, Abikonzert und Einstellungen. Lade vorher ein Backup herunter. Zum
         Bestätigen <strong>LÖSCHEN</strong> eintippen.
       </p>
       <div className="mt-3 flex gap-2">

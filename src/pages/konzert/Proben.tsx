@@ -7,6 +7,7 @@ import { useAgenda, findConflicts } from '../../store/agenda'
 import { actRisks, attendanceByPerson, invitedPeople } from '../../lib/konzert'
 import { addDays, formatDate, formatDay, todayISO } from '../../lib/dates'
 import { PeoplePicker, useToast } from '../../components/kit'
+import { RSVP_LABEL, RsvpSummary, useRsvps } from '../../components/Rueckmeldungen'
 import { Badge, Button, Callout, Card, Checkbox, EmptyState, Field, Modal, PageHeader, Tabs, TextArea, TextInput, cx } from '../../components/ui'
 
 const ATT_STYLE: Record<Attendance, string> = {
@@ -284,6 +285,7 @@ function RehearsalDetail({ r, onDeleted }: { r: Rehearsal; onDeleted: () => void
   const [editPeople, setEditPeople] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const invited = invitedPeople(r, acts)
+  const rsvps = useRsvps(r.id)
   const roster = useMemo(() => {
     const ids = new Set(showAll ? people.map((p) => p.id) : [...invited, ...Object.keys(r.attendance)])
     return people.filter((p) => ids.has(p.id)).sort((a, b) => a.name.localeCompare(b.name, 'de'))
@@ -340,6 +342,8 @@ function RehearsalDetail({ r, onDeleted }: { r: Rehearsal; onDeleted: () => void
         <ActChooser value={r.actIds} onChange={(ids) => update(r.id, { actIds: ids })} />
       </div>
 
+      <RsvpSummary rehearsalId={r.id} />
+
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">Anwesenheit</h3>
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -377,6 +381,11 @@ function RehearsalDetail({ r, onDeleted }: { r: Rehearsal; onDeleted: () => void
                 <span className="min-w-28 flex-1 text-sm">
                   {p.name}
                   {!invited.includes(p.id) && <span className="ml-1 text-[11px] text-slate-400">(nicht eingeladen)</span>}
+                  {rsvps.byPerson.get(p.id) && (
+                    <Badge tone={RSVP_LABEL[rsvps.byPerson.get(p.id)!.status].tone} className="ml-1.5">
+                      {RSVP_LABEL[rsvps.byPerson.get(p.id)!.status].label}
+                    </Badge>
+                  )}
                 </span>
                 <div className="flex gap-1">
                   {(Object.keys(ATTENDANCE) as Attendance[]).map((k) => (
